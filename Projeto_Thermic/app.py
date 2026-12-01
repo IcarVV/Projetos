@@ -1,6 +1,7 @@
 import io
 import logging
 import os
+import re
 import secrets
 import socket
 import sqlite3
@@ -32,6 +33,27 @@ CAMPOS = ("entrada", "saida_almoco", "volta_almoco", "saida_final")
 app = Flask(__name__)
 
 
+class Invalido(Exception):
+    """Dado recebido fora do formato esperado (vira uma resposta 400 com a mensagem)."""
+
+
+@app.errorhandler(Invalido)
+def _invalido(e):
+    return str(e), 400
+
+
+def txt(v, n=100):
+    """Texto simples: tira espaços das pontas e limita o tamanho."""
+    return str(v or "").strip()[:n]
+
+
+def dia_ok(d):
+    try:
+        return date.fromisoformat(d).isoformat() if d else date.today().isoformat()
+    except (ValueError, TypeError):
+        raise Invalido("Data inválida.")
+
+
 @contextmanager
 def db():
     """Abre o banco, confirma (commit) no fim e SEMPRE fecha a conexão."""
@@ -52,7 +74,13 @@ with db() as c:
         os TEXT, inicio TEXT, fim TEXT, motivo TEXT);
     CREATE TABLE IF NOT EXISTS usuarios(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, login TEXT UNIQUE,
         senha TEXT, ativo INTEGER DEFAULT 1);
-    CREATE TABLE IF NOT EXISTS config(chave TEXT PRIMARY KEY, valor TEXT);""")
+    CREATE TABLE IF NOT EXISTS config(chave TEXT PRIMARY KEY, valor TEXT);
+    CREATE TABLE IF NOT EXISTS ops(id INTEGER PRIMARY KEY AUTOINCREMENT, turno_id INTEGER, op TEXT,
+        inicio TEXT, fim TEXT);""")
+    try:  # guarda o código da sessão ativa de cada login (um login = um aparelho por vez)
+        c.execute("ALTER TABLE usuarios ADD COLUMN sessao TEXT")
+    except sqlite3.OperationalError:
+        pass  # a coluna já existe
 
 
 def agora():
@@ -60,9 +88,13 @@ def agora():
 
 
 def hora(v):
-    """'HH:MM' -> 'HH:MM:SS'; vazio -> None."""
-    v = (v or "").strip()
-    return None if not v else (v if len(v) == 8 else v + ":00")
+    """'HH:MM' -> 'HH:MM:SS'; vazio -> None; formato inválido -> erro 400."""
+    v = str(v or "").strip()
+    if not v:
+        return None
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?", v):
+        raise Invalido("Horário inválido.")
+    return v if len(v) == 8 else v + ":00"
 
 
 def seg(h):
@@ -94,6 +126,20 @@ def dados(data):
     return ts, ps
 
 
+def ops_do_dia(data):
+    """OPs anexadas aos operadores no dia, com a duração em segundos."""
+    hoje = data == date.today().isoformat()
+    ag = seg(agora())
+    with db() as c:
+        lista = [dict(r) for r in c.execute(
+            "SELECT o.*, t.nome, t.processo FROM ops o JOIN turnos t ON t.id=o.turno_id "
+            "WHERE t.data=? ORDER BY o.inicio, o.id", (data,))]
+    for o in lista:
+        fim = seg(o["fim"]) if o["fim"] else (ag if hoje else seg(o["inicio"]))
+        o["dur"] = max(0, fim - seg(o["inicio"]))
+    return lista
+
+
 # ---------- usuários (login e senha) e senha de administrador ----------
 def cfg_get(k):
     with db() as c:
@@ -116,11 +162,11 @@ FALHAS = {}  # ip -> (erros seguidos, bloqueado até)
 
 
 def usuario_atual():
-    uid = session.get("uid")
-    if not uid:
+    uid, tok = session.get("uid"), session.get("tok")
+    if not uid or not tok:
         return None
-    with db() as c:
-        return c.execute("SELECT id, nome FROM usuarios WHERE id=? AND ativo=1", (uid,)).fetchone()
+    with db() as c:  # a sessão só vale se for a mais recente desse login
+        return c.execute("SELECT id, nome FROM usuarios WHERE id=? AND ativo=1 AND sessao=?", (uid, tok)).fetchone()
 
 
 def admin_ativo():
@@ -143,7 +189,7 @@ def exigir_login():
     if p in PUBLICAS or p.startswith("/api/admin/") or usuario_atual():
         return None
     if p.startswith("/api/"):
-        return "Faça login para continuar.", 401
+        return ("Sessão encerrada." if session.get("uid") else "Faça login para continuar."), 401
     return redirect("/login")
 
 
@@ -170,15 +216,24 @@ def api_login():
         falha()
         return "Login ou senha incorretos.", 401
     FALHAS.pop(request.remote_addr, None)
+    tok = secrets.token_hex(16)
+    with db() as c:  # este aparelho vira o único com sessão ativa; o anterior é desconectado
+        c.execute("UPDATE usuarios SET sessao=? WHERE id=?", (tok, u["id"]))
     session.clear()
     session.permanent = True
     session["uid"] = u["id"]
+    session["tok"] = tok
     return jsonify(ok=True)
 
 
 @app.post("/api/logout")
 def api_logout():
+    u = usuario_atual()
+    if u:
+        with db() as c:
+            c.execute("UPDATE usuarios SET sessao=NULL WHERE id=?", (u["id"],))
     session.pop("uid", None)
+    session.pop("tok", None)
     return jsonify(ok=True)
 
 
@@ -255,7 +310,7 @@ def admin_edita(i):
         if "ativo" in j:  # desativar não apaga nada: o histórico continua
             c.execute("UPDATE usuarios SET ativo=? WHERE id=?", (1 if j["ativo"] else 0, i))
         if senha:
-            c.execute("UPDATE usuarios SET senha=? WHERE id=?", (generate_password_hash(senha), i))
+            c.execute("UPDATE usuarios SET senha=?, sessao=NULL WHERE id=?", (generate_password_hash(senha), i))
     return jsonify(ok=True)
 
 
@@ -275,24 +330,25 @@ def favicon():
 
 @app.get("/api/dia")
 def api_dia():
-    data = request.args.get("data") or date.today().isoformat()
+    data = dia_ok(request.args.get("data"))
     ts, ps = dados(data)
     return jsonify(data=data, hoje=date.today().isoformat(), agora=agora(),  
                    usuario=(usuario_atual() or {"nome": ""})["nome"],
-                   turnos=ts, pausas=ps, motivos=MOTIVOS, alerta_min=ALERTA_MIN)
+                   turnos=ts, pausas=ps, ops=ops_do_dia(data), motivos=MOTIVOS, alerta_min=ALERTA_MIN)
 
 
 @app.post("/api/turno")
 def novo_turno():
     j = request.get_json()
-    nome, proc = j["nome"].strip(), j["processo"].strip()
+    data = dia_ok(j.get("data"))
+    nome, proc = txt(j.get("nome")), txt(j.get("processo"))
     if not nome or not proc:
         return "Informe o nome e o processo do operador.", 400
     with db() as c:
-        if c.execute("SELECT 1 FROM turnos WHERE data=? AND lower(nome)=lower(?)", (j["data"], nome)).fetchone():
+        if c.execute("SELECT 1 FROM turnos WHERE data=? AND lower(nome)=lower(?)", (data, nome)).fetchone():
             return "Esse operador já tem entrada registrada neste dia.", 400
         c.execute("INSERT INTO turnos(data,nome,processo,entrada) VALUES(?,?,?,?)",
-                  (j["data"], nome, proc, hora(j.get("hora")) or agora()))
+                  (data, nome, proc, hora(j.get("hora")) or agora()))
     return jsonify(ok=True)
 
 
@@ -313,6 +369,7 @@ def set_turno(i):
 def del_turno(i):
     with db() as c:
         c.execute("DELETE FROM pausas WHERE turno_id=?", (i,))
+        c.execute("DELETE FROM ops WHERE turno_id=?", (i,))
         c.execute("DELETE FROM turnos WHERE id=?", (i,))
     return jsonify(ok=True)
 
@@ -320,13 +377,18 @@ def del_turno(i):
 @app.post("/api/pausa")
 def nova_pausa():
     j = request.get_json()
-    if not j.get("motivo", "").strip():
+    motivo = txt(j.get("motivo"))
+    if not motivo:
         return "Informe o motivo da pausa.", 400
     with db() as c:
         if c.execute("SELECT 1 FROM pausas WHERE turno_id=? AND fim IS NULL", (j["turno_id"],)).fetchone():
             return "Esse operador já tem uma pausa aberta. Feche-a antes de abrir outra.", 400
+        op = txt(j.get("os"))
+        if not op:  # sem OP digitada: usa a OP anexada ao operador (a que está aberta)
+            r = c.execute("SELECT op FROM ops WHERE turno_id=? AND fim IS NULL ORDER BY id DESC LIMIT 1", (j["turno_id"],)).fetchone()
+            op = r["op"] if r else ""
         c.execute("INSERT INTO pausas(turno_id,os,inicio,motivo) VALUES(?,?,?,?)",
-                  (j["turno_id"], j.get("os", "").strip(), hora(j.get("hora")) or agora(), j["motivo"].strip()))
+                  (j["turno_id"], op, hora(j.get("hora")) or agora(), motivo))
     return jsonify(ok=True)
 
 
@@ -350,9 +412,51 @@ def del_pausa(i):
     return jsonify(ok=True)
 
 
+@app.post("/api/op")
+def nova_op():
+    """Anexa uma OP a um operador. Se ele já tinha outra OP aberta, ela é encerrada nesse momento."""
+    j = request.get_json()
+    op = txt(j.get("op"))
+    if not op:
+        return "Informe a OP.", 400
+    try:
+        tid = int(j.get("turno_id"))
+    except (TypeError, ValueError):
+        raise Invalido("Operador inválido.")
+    v = hora(j.get("hora")) or agora()
+    with db() as c:
+        if not c.execute("SELECT 1 FROM turnos WHERE id=?", (tid,)).fetchone():
+            return "Operador não encontrado.", 400
+        if c.execute("SELECT 1 FROM ops WHERE turno_id=? AND fim IS NULL AND lower(op)=lower(?)", (tid, op)).fetchone():
+            return "Essa OP já está anexada a este operador.", 400
+        c.execute("UPDATE ops SET fim=? WHERE turno_id=? AND fim IS NULL", (v, tid))
+        c.execute("INSERT INTO ops(turno_id,op,inicio) VALUES(?,?,?)", (tid, op, v))
+    return jsonify(ok=True)
+
+
+@app.post("/api/op/<int:i>")
+def set_op(i):
+    j = request.get_json()
+    if j["campo"] not in ("inicio", "fim"):
+        return "Campo inválido.", 400
+    v = hora(j["hora"]) if "hora" in j else agora()
+    if j["campo"] == "inicio" and not v:
+        return "O início não pode ficar vazio.", 400
+    with db() as c:
+        c.execute(f"UPDATE ops SET {j['campo']}=? WHERE id=?", (v, i))
+    return jsonify(ok=True)
+
+
+@app.delete("/api/op/<int:i>")
+def del_op(i):
+    with db() as c:
+        c.execute("DELETE FROM ops WHERE id=?", (i,))
+    return jsonify(ok=True)
+
+
 @app.get("/exportar")
 def exportar():
-    data = request.args.get("data") or date.today().isoformat()
+    data = dia_ok(request.args.get("data"))
     ts, ps = dados(data)
     d = lambda s: s / 86400
     wb = Workbook()
@@ -367,7 +471,11 @@ def exportar():
     b.append(["Data", "Operador", "Processo", "OP/Peça", "Início", "Fim", "Duração", "Motivo"])
     for p in ps:
         b.append([data, p["nome"], p["processo"], p["os"], p["inicio"], p["fim"], d(p["dur"]), p["motivo"]])
-    for ws, cols in ((a, "HIJKL"), (b, "G")):
+    o = wb.create_sheet("OPs")
+    o.append(["Data", "Operador", "Processo", "OP/Peça", "Início", "Fim", "Duração"])
+    for x in ops_do_dia(data):
+        o.append([data, x["nome"], x["processo"], x["op"], x["inicio"], x["fim"], d(x["dur"])])
+    for ws, cols in ((a, "HIJKL"), (b, "G"), (o, "G")):
         for cel in ws[1]:
             cel.font = Font(bold=True)
         ws.freeze_panes = "A2"
