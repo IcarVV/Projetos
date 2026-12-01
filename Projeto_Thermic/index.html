@@ -197,116 +197,29 @@
     padding:8px
   }
 
-  #tot{
-    font-size:14px;
-    font-weight:500;
-    color:var(--mut);
-    margin-left:10px
-  }
+  #tot{font-size:14px;font-weight:500;color:var(--mut);margin-left:10px}
 
-  .seg{
-    display:flex;
-    margin-bottom:10px
-  }
+  .seg{display:flex;margin-bottom:10px}
+  .seg button{border-radius:0}
+  .seg button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+  #gr .resumo{color:var(--mut);margin-bottom:6px}
+  #gr .lin{display:grid;grid-template-columns:minmax(120px,240px) 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linha)}
+  #gr .lb{overflow-wrap:anywhere}
+  .barra{background:var(--chapa);height:22px}
+  .barra i{display:block;height:100%;background:var(--aco)}
+  .vl{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .vl small{font-weight:400;color:var(--mut)}
 
-  .seg button{
-    border-radius:0
-  }
+  .lk{border:0;background:none;padding:0;min-height:0;color:var(--aco);font-weight:600;text-decoration:underline;text-align:left}
+  .estouro .lk{color:#fff}
+  dialog{width:min(720px,94vw);max-height:85vh;padding:0;border:0;border-top:6px solid var(--azul);background:var(--papel);color:var(--aco)}
+  dialog::backdrop{background:rgba(0,0,0,.5)}
+  .dc{padding:16px 20px}
+  .dc .sub{margin:0 0 10px;color:var(--mut)}
+  .dc .resumo{margin:8px 0 0;color:var(--mut)}
+  .dc .fecha{margin-top:14px}
 
-  .seg button[aria-pressed=true]{
-    background:var(--azul);
-    border-color:var(--azul);
-    color:#fff;font-weight:600
-  }
-
-  #gr .resumo{
-    color:var(--mut);
-    margin-bottom:6px
-  }
-
-  #gr .lin{
-    display:grid;
-    grid-template-columns:minmax(120px,240px) 1fr auto;
-    gap:10px;
-    align-items:center;
-    padding:6px 0;
-    border-bottom:1px solid var(--linha)
-  }
-
-  #gr .lb{
-    overflow-wrap:anywhere
-  }
-
-  .barra{
-    background:var(--chapa);
-    height:22px
-  }
-
-  .barra i{
-    display:block;
-    height:100%;
-    background:var(--aco)
-  }
-
-  .vl{
-    font-variant-numeric:tabular-nums;
-    font-weight:600;
-    white-space:nowrap
-  }
-
-  .vl small{
-    font-weight:400;
-    color:var(--mut)
-  }
-
-  .lk{
-    border:0;
-    background:none;
-    padding:0;
-    min-height:0;
-    color:var(--aco);
-    font-weight:600;
-    text-decoration:underline;
-    text-align:left
-  }
-
-  .estouro .lk{
-    color:#fff
-  }
-
-  dialog{
-    width:min(720px,94vw);
-    max-height:85vh;
-    padding:0;
-    border:0;
-    border-top:6px solid var(--azul);
-    background:var(--papel);
-    color:var(--aco)
-  }
-
-  dialog::backdrop{
-    background:rgba(0,0,0,.5)
-  }
-
-  .dc{
-    padding:16px 20px
-  }
-
-  .dc .sub{
-    margin:0 0 10px;color:var(--mut)
-  }
-
-  .dc .resumo{
-    margin:8px 0 0;color:var(--mut)
-  }
-
-  .dc .fecha{
-    margin-top:14px
-  }
-
-  #usr{
-    align-self:center
-  }
+  #usr{align-self:center}
 
   @media(max-width:700px){
 
@@ -385,13 +298,11 @@
 </head>
 
 <body>
-
   <header>
     <img src="/logo" alt="Logo Thermic" height="48">
     <h1>Thermic<small>Cronoanálise</small></h1>
     <div class="bar"> <span id="rel"></span> <input type="date" id="dia" aria-label="Dia"> <a class="btn" id="exp">Exportar Excel</a> <span id="usr"></span> <button onclick="sair()">Sair</button> <a class="btn" href="/admin">Usuários</a> </div>
   </header>
-
   <main>
     <div id="aviso" hidden></div>
     <section>
@@ -404,11 +315,20 @@
       </div>
       <div class="scroll"><table id="tt"></table></div>
     </section>
-
+    <section>
+      <h2>Ordens de produção (OP)</h2>
+      <div class="form">
+        <label>Operador<select id="ot"></select></label>
+        <label>OP / Peça<input id="oop" placeholder="Ex.: OP 1234"></label>
+        <label>Hora manual (vazio = hora do PC)<input id="ohi" type="time" step="1"></label>
+        <button class="pri" onclick="novaOP()">Anexar OP</button>
+      </div>
+      <div class="scroll"><table id="to"></table></div>
+    </section>
     <section>
       <h2>Pausas</h2>
       <div class="form">
-        <label>Operador<select id="pt"></select></label>
+        <label>Operador<select id="pt" onchange="preencherOP()"></select></label>
         <label>OP / Peça<input id="pos" placeholder="Ex.: OP 1234"></label>
         <label>Motivo<select id="pm" onchange="$('#po').hidden=this.value!=='Outro'"></select></label>
         <label id="po" hidden>Qual motivo?<input id="pot"></label>
@@ -417,7 +337,6 @@
       </div>
       <div class="scroll"><table id="tp"></table></div>
     </section>
-
     <section>
       <h2>Resumo das pausas</h2>
       <div class="seg">
@@ -426,9 +345,7 @@
       </div>
       <div id="gr"></div>
     </section>
-
   </main>
-
   <dialog id="dlg"><div class="dc"><div id="dlgc"></div><button class="pri fecha" onclick="fechar()">Fechar</button></div></dialog>
   <script>
 
@@ -440,12 +357,12 @@
     let D,CK,T0=0,TICK=false,SIG='',AGR='motivo',ABERTO=null;
     async function api(u,m='GET',b){
       const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)});
-      if(r.status===401){location='/login';throw 0}
+      if(r.status===401){const t=await r.text();location='/login'+(t.startsWith('Sessão')?'?encerrado=1':'');throw 0}
       if(!r.ok){alert(await r.text());throw 0}
       return r.json();
     }
 
-    const sig=d=>JSON.stringify([dia(),d.turnos.map(t=>[t.id,t.nome,t.processo,...C.map(c=>t[c])]),d.pausas.map(p=>[p.id,p.turno_id,p.os,p.inicio,p.fim,p.motivo])]);
+    const sig=d=>JSON.stringify([dia(),d.turnos.map(t=>[t.id,t.nome,t.processo,...C.map(c=>t[c])]),d.pausas.map(p=>[p.id,p.turno_id,p.os,p.inicio,p.fim,p.motivo]),d.ops.map(o=>[o.id,o.turno_id,o.op,o.inicio,o.fim])]);
     async function load(poll){
       const nd=await api('/api/dia?data='+dia());
       CK={t:Date.now(),s:nd.agora.split(':').reduce((a,x)=>a*60+ +x,0)}; // relógio do PC (servidor)
@@ -564,6 +481,11 @@
         :'<tr><td class="vazio">Nenhuma pausa neste dia.</td></tr>';
 
       aviso(0);
+      $('#to').innerHTML=D.ops.length
+        ?'<tr class="cab"><th>Operador</th><th>Processo</th><th>OP / peça</th><th>Início</th><th>Fim</th><th>Duração</th><th></th></tr>'
+          +[...D.ops].sort((a,b)=>(a.fim?1:0)-(b.fim?1:0)).map(o=>`<tr class="${o.fim?'':'aberta'}"><td data-l="Operador"><button class="lk" title="Ver as pausas" onclick="abrir(${o.turno_id})">${esc(o.nome)}</button></td><td data-l="Processo">${esc(o.processo)}</td><td data-l="OP / peça"><b>${esc(o.op)}</b></td><td data-l="Início"><input type="time" step="1" value="${o.inicio}" onchange="setO(${o.id},'inicio',this.value)"></td><td data-l="Fim">${o.fim?`<input type="time" step="1" value="${o.fim}" onchange="setO(${o.id},'fim',this.value)">`:`<button onclick="setO(${o.id},'fim')">Encerrar OP</button>`}</td><td class="dur" data-l="Duração">${o.fim?fmt(o.dur):tk(o.dur,1)}</td><td><button class="x" title="Apagar" onclick="del('op',${o.id})">✕</button></td></tr>`).join('')
+        :'<tr><td class="vazio">Nenhuma OP anexada neste dia.</td></tr>';
+      fill($('#ot'),'<option value="">Escolha o operador</option>'+D.turnos.map(t=>`<option value="${t.id}">${esc(t.nome)} (${esc(t.processo)})</option>`).join(''));
       grafico(0);
       if($('#dlg').open)modal();
 
@@ -595,6 +517,14 @@
       load();
     }
 
+    async function novaOP(){
+      if(!$('#ot').value)return alert('Escolha o operador da OP.');
+      await api('/api/op','POST',{turno_id:+$('#ot').value,op:$('#oop').value,hora:$('#ohi').value});
+      ['#oop','#ohi','#ot'].forEach(s=>$(s).value='');
+      load();
+    }
+    const setO=async(id,campo,hora)=>{await api('/api/op/'+id,'POST',hora===undefined?{campo}:{campo,hora});load()};
+    function preencherOP(){const o=D.ops.find(x=>x.turno_id===+$('#pt').value&&!x.fim);$('#pos').value=o?o.op:''}
     const setP=async(id,campo,hora)=>{await api('/api/pausa/'+id,'POST',hora===undefined?{campo}:{campo,hora});load()};
     const sair=async()=>{await api('/api/logout','POST');location='/login'};
     const del=async(k,id)=>{if(confirm('Apagar este registro?')){await api('/api/'+k+'/'+id,'DELETE');load()}};
