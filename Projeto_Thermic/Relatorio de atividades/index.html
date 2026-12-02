@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/LogoThermic.ico" type="image/x-icon">
+<title>Thermic - Relatório de Atividades</title>
+
+<style>
+  :root{
+    --chapa:#e6e9ec;
+    --papel:#f7f8f9;
+    --aco:#800812;
+    --mut:#5b6672;
+    --linha:#c3cad1;
+    --azul:#25040a;
+    --brasa:#d23b1c;
+    --palha:#f3e3a6
+  }
+
+  *{
+    box-sizing:border-box
+  }
+  
+
+  body{
+    margin:0;background:var(--chapa);
+    color:var(--aco);
+    font:16px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif
+  }
+
+  header{display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    padding:12px 20px;
+    background:var(--aco);
+    color:#fff
+  }
+
+  header img{
+    background:#fff;
+    padding:4px 8px;
+    border-radius:2px
+  }
+
+  h1{
+    margin:0;
+    font-size:22px;
+    font-weight:600
+  }
+  
+  h1 small{
+    font-weight:400;
+    opacity:.7;
+    margin-left:8px;
+    font-size:18px
+  }
+
+  nav{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-left:auto
+  }
+
+  nav .on{
+    background:var(--azul);
+    border-color:var(--azul);
+    color:#fff;
+    font-weight:600
+  }
+
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:16px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr)
+  }
+
+  section{
+    background:var(--papel);
+    border-top:6px solid var(--azul);
+    padding:14px 16px 16px
+  }
+
+  h2{
+    margin:0 0 12px;font-size:18px
+  }
+  
+  h3{
+    margin:14px 0 6px;
+    font-size:15px
+  }
+
+  .form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:12px;
+    align-items:end
+  }
+
+  label{
+    display:grid;
+    gap:2px;
+    font-size:13px;
+    color:var(--mut);
+    flex:1 1 150px
+  }
+
+  input,select,textarea,button{
+    font:inherit;
+    min-height:42px;
+    padding:6px 10px;
+    border:1px solid var(--linha);
+    border-radius:3px;
+    background:#fff;
+    color:var(--aco)
+  }
+
+  button{
+    cursor:pointer
+  }
+  
+  .pri{
+    background:var(--azul);
+    border-color:var(--azul);
+    color:#fff;
+    font-weight:600
+  }
+
+  :focus-visible{
+    outline:3px solid var(--brasa);
+    outline-offset:1px
+  }
+
+  .scroll{
+    overflow-x:auto
+  }
+  
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-variant-numeric:tabular-nums
+  }
+
+  th,td{
+    padding:6px 8px;
+    border-bottom:1px solid var(--linha);
+    text-align:left;white-space:nowrap
+  }
+  
+  th{
+    font-size:13px;
+    font-weight:500;
+    color:var(--mut)
+  }
+
+  td input{
+    min-height:36px;
+    padding:2px 6px;
+    width:100%;
+    min-width:90px
+  }
+
+  .res{
+    background:var(--palha);
+    padding:10px 14px;
+    margin:10px 0;
+    font-weight:600
+  }
+
+  .lin{
+    display:grid;
+    grid-template-columns:minmax(110px,220px) 1fr auto;
+    gap:10px;
+    align-items:center;
+    padding:6px 0;
+    border-bottom:1px solid var(--linha)
+  }
+
+  .barra{
+    background:var(--chapa);
+    height:18px;
+    margin:2px 0
+  }
+
+  .barra i{
+    display:block;
+    height:100%;
+    background:var(--aco)
+  }
+  
+  .barra i.pl{
+    background:var(--mut)
+  }
+
+  .bad{
+    color:var(--brasa);font-weight:600
+  }
+
+  .mut{
+    color:var(--mut)
+  }
+
+  @media(max-width:700px){
+
+    .lin{
+      grid-template-columns:1fr auto
+    }
+
+    .lin .bs{
+      grid-column:1/-1;grid-row:2
+    }
+  }
+
+</style>
+
+</head>
+
+<body>
+<header><img src="/logo" alt="Logo Thermic" height="48"><h1>Thermic<small>Relatório de Atividades</small></h1><nav id="nav"></nav></header>
+<main><section id="v"></section></main>
+<script>
+
+  const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const num=v=>v===''||v==null||isNaN(+v)?null:+v,sum=a=>a.reduce((s,v)=>s+(num(v)||0),0);
+
+  const fm=m=>{if(m==null||isNaN(m))return'—';const t=Math.round(Math.abs(m));return(m<0?'-':'')+Math.floor(t/60)+'h'+String(t%60).padStart(2,'0')};
+
+  const fd=s=>s?s.slice(0,10).split('-').reverse().join('/'):'—';
+
+  const dv=v=>v==null?'—':(v>0?'+':'')+v.toFixed(0)+'%',cd=v=>v>0?'bad':'';
+
+  async function api(u,m='GET',b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)});if(!r.ok){alert(await r.text());throw 0}return r.json()}
+
+  let R=[],P=[],INFO={},V='novo',F=null,PE=null,CZ={t:'f',f:{aux:'0.3',lfundo:'4',grau:'45',feitos:'1',pini:'0'},d:{}};
+
+  const TABS=[['novo','Novo'],['lista','Registros'],['graf','Gráficos e OP'],['pecas','Peças'],['calc','Cálculos']];
+
+  const DEF=['Setup da máquina','Ø Externo','Desbaste frisos','Acabamento frisos'];
+
+  function met(r){let pl=0,re=0,pp=0,pr=0;r.n.forEach((_,i)=>{const p=num(r.p[i]),q=num(r.r[i]);if(p!=null)pl+=p;if(q!=null)re+=q;if(p!=null&&q!=null){pp+=p;pr+=q}});return{pl,re,pp,pr,dev:pp>0?(pr-pp)/pp*100:null}}
+
+  async function go(v,r){
+    V=v;
+
+    if(!(v==='novo'&&r))[R,P]=await Promise.all([api('/api/relatorios'),api('/api/pecas')]);
+
+    $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===V?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+
+    ({novo:()=>novo(r),lista,graf,pecas,calc})[v]();
+  }
+
+  const apaga=async(k,id)=>{if(confirm('Apagar este registro?')){await api('/api/'+k+'/'+id,'DELETE');go(V)}};
+
+  /* ---------- novo relatório ---------- */
+  function novo(r){
+
+    F=r?JSON.parse(JSON.stringify(r)):{data:INFO.hoje,op:'',cliente:'',peca:'',produto:'',maquina:'',operador:'',quebra:'',obs:'',n:DEF.slice(),p:DEF.map(()=>''),r:DEF.map(()=>'')};
+
+    const f=(k,l,t='text')=>`<label>${l}<input data-f="${k}" type="${t}" value="${esc(F[k])}"></label>`;
+
+    $('#v').innerHTML=`<h2>${F.id?'Editar':'Novo'} relatório</h2><div class="form">${f('data','Data','date')}${f('op','OP')}${f('cliente','Cliente')}
+
+    <label>Peça (puxa os tempos padrão)<select id="pc"><option value="">Escolha a peça</option>${P.map(p=>`<option ${p.name===F.peca?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+
+    ${f('produto','Produto')}${f('maquina','Máquina')}${f('operador','Operador')}${f('quebra','Ferramentas quebradas','number')}</div>
+
+    <div class="scroll"><table><tr><th>Atividade</th><th>Padrão (min)</th><th>Real (min)</th><th></th></tr>${F.n.map((n,i)=>`<tr><td><input data-a="n:${i}" value="${esc(n)}"></td><td><input data-a="p:${i}" type="number" min="0" value="${esc(F.p[i])}"></td><td><input data-a="r:${i}" type="number" min="0" value="${esc(F.r[i])}"></td><td><button onclick="rm(${i})">✕</button></td></tr>`).join('')}</table></div>
+
+    <div class="form" style="margin-top:8px"><button onclick="add()">Adicionar atividade</button></div>
+
+    <label>Observações<textarea data-f="obs" rows="2">${esc(F.obs)}</textarea></label><div class="res" id="sm"></div><button class="pri" onclick="salvar()">Salvar relatório</button>`;
+
+    $('#pc').onchange=e=>{
+      F.peca=e.target.value;const p=P.find(x=>x.name===F.peca);
+      if(p&&F.r.every(v=>v==='')){F.n=p.acts.map(a=>a.n);F.p=p.acts.map(a=>a.a??'');F.r=F.n.map(()=>'')}
+      novo(F);
+    };
+
+    resumo();
+  }
+
+  const resumo=()=>{const m=met(F);$('#sm').textContent=`Padrão ${fm(m.pl)}   Real ${fm(m.re)}   Desvio ${dv(m.dev)}`};
+
+  const add=()=>{F.n.push('');F.p.push('');F.r.push('');novo(F)},rm=i=>{[F.n,F.p,F.r].forEach(a=>a.splice(i,1));novo(F)};
+
+  async function salvar(){if(!F.op.trim())return alert('Informe a OP.');await api('/api/relatorios','POST',F);go('lista')}
+
+  /* ---------- registros ---------- */
+  function lista(){
+
+    $('#v').innerHTML=`<h2>Registros (${R.length})</h2><div class="form"><label>Buscar<input id="q" placeholder="OP, produto, máquina, operador"></label></div><div class="scroll"><table id="lt"></table></div>`;
+
+    $('#q').oninput=lt;lt();
+  }
+
+  function lt(){
+
+    const q=$('#q').value.toLowerCase(),L=R.filter(r=>[r.op,r.produto,r.peca,r.maquina,r.operador,r.cliente].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+
+    $('#lt').innerHTML=L.length?'<tr><th>Data</th><th>OP</th><th>Produto</th><th>Máquina</th><th>Operador</th><th>Padrão</th><th>Real</th><th>Desvio</th><th></th></tr>'+L.map(r=>{const m=met(r);return`<tr><td>${fd(r.data)}</td><td>${esc(r.op)}</td><td>${esc(r.produto||r.peca)}</td><td>${esc(r.maquina)}</td><td>${esc(r.operador)}</td><td>${fm(m.pl)}</td><td>${fm(m.re)}</td><td class="${cd(m.dev)}">${dv(m.dev)}</td><td><button onclick="go('novo',R.find(x=>x.id==='${r.id}'))">Editar</button> <button onclick="apaga('relatorios','${r.id}')">Apagar</button></td></tr>`}).join(''):'<tr><td>Nenhum registro.</td></tr>';
+  }
+
+  /* ---------- gráficos e resumo por OP ---------- */
+  function graf(){
+
+    const gm={},go_={};
+
+    R.forEach(
+      r=>{const m=met(r),k=(r.maquina||'').trim()||'Sem máquina',o=(r.op||'').trim()||'Sem OP';
+      [[gm,k],[go_,o]].forEach(([g,key])=>{const x=g[key]=g[key]||{n:0,pp:0,pr:0,q:0};x.n++;x.pp+=m.pp;x.pr+=m.pr;x.q+=num(r.quebra)||0})}
+    );
+
+    const dd=v=>v.pp>0?(v.pr-v.pp)/v.pp*100:null;
+
+    const mx=Math.max(1,...Object.values(gm).map(v=>Math.max(v.pp,v.pr))),L=Object.entries(gm).sort((a,b)=>b[1].pr-a[1].pr);
+
+    $('#v').innerHTML=`<h2>Padrão x real por máquina</h2><p class="mut">Barra cinza: padrão. Barra vermelha: real (só atividades com os dois tempos).</p>
+
+    ${L.length?L.map(([k,v])=>`<div class="lin"><span>${esc(k)}</span><div class="bs"><div class="barra"><i class="pl" style="width:${v.pp/mx*100}%"></i></div><div class="barra"><i style="width:${v.pr/mx*100}%"></i></div></div><span><b>${fm(v.pr)}</b> <small class="mut">padrão ${fm(v.pp)}</small> <span class="${cd(dd(v))}">${dv(dd(v))}</span></span></div>`).join(''):'<p class="mut">Sem dados.</p>'}
+
+    <h2 style="margin-top:20px">Resumo por OP</h2><div class="scroll"><table><tr><th>OP</th><th>Relatórios</th><th>Padrão</th><th>Real</th><th>Desvio</th><th>Quebras</th></tr>
+
+    ${Object.entries(go_).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${fm(v.pp)}</td><td>${fm(v.pr)}</td><td class="${cd(dd(v))}">${dv(dd(v))}</td><td>${v.q}</td></tr>`).join('')||'<tr><td>Sem dados.</td></tr>'}</table></div>`;
+  }
+
+  /* ---------- peças e tempos padrão ---------- */
+  function pecas(){
+    $('#v').innerHTML=`<h2>Peças e tempos padrão (${P.length})</h2><div class="form"><button class="pri" onclick="pe()">Nova peça</button><label>Buscar<input id="q"></label></div><div id="pl"></div>`;
+
+    $('#q').oninput=pl;pl();
+  }
+
+  function pl(){
+    const q=$('#q').value.toLowerCase();
+
+    $('#pl').innerHTML=P.filter(p=>(p.name+p.desc).toLowerCase().includes(q)).map(
+      p=>`<div style="border-bottom:1px solid var(--linha);padding:8px 0"><b>${esc(p.name)}</b> <small class="mut">${esc(p.desc)}</small> <button onclick="pe('${p.id}')">Editar</button>
+
+      <div class="scroll"><table><tr><th>Atividade</th><th>Atual</th><th>Anterior</th></tr>${p.acts.map(a=>`<tr><td>${esc(a.n)}</td><td>${fm(a.a)}</td><td>${fm(a.b)}</td></tr>`).join('')}</table></div>
+
+      ${p.mats.length?'<small class="mut">Materiais: '+p.mats.map(m=>esc(m.n)+(m.q?' ('+esc(m.q)+')':'')).join(', ')+'</small>':''}</div>`
+    )
+    
+    .join('')||'<p class="mut">Nenhuma peça.</p>';
+  }
+
+  function pe(id){PE=id?JSON.parse(JSON.stringify(P.find(p=>p.id===id))):{name:'',desc:'',acts:[],mats:[]};pe2()}
+  
+  function pe2(){
+    const t=(l,k,v,ty='text')=>`<td><input data-e="${k}" type="${ty}" value="${esc(v)}"></td>`;
+
+    $('#v').innerHTML=`<h2>${PE.id?'Editar':'Nova'} peça</h2><div class="form"><label>Nome<input data-e="name" value="${esc(PE.name)}"></label><label>Descrição<input data-e="desc" value="${esc(PE.desc)}"></label></div>
+
+    <h3>Atividades (minutos)</h3><div class="scroll"><table><tr><th>Atividade</th><th>Atual</th><th>Anterior</th><th></th></tr>${PE.acts.map((a,i)=>`<tr>${t('','acts.'+i+'.n',a.n)}${t('','acts.'+i+'.a',a.a??'','number')}${t('','acts.'+i+'.b',a.b??'','number')}<td><button onclick="PE.acts.splice(${i},1);pe2()">✕</button></td></tr>`).join('')}</table></div>
+
+    <button onclick="PE.acts.push({n:'',a:null,b:null});pe2()">Adicionar atividade</button>
+
+    <h3>Materiais</h3><div class="scroll"><table><tr><th>Material</th><th>Qtd.</th><th></th></tr>${PE.mats.map((m,i)=>`<tr>${t('','mats.'+i+'.n',m.n)}${t('','mats.'+i+'.q',m.q)}<td><button onclick="PE.mats.splice(${i},1);pe2()">✕</button></td></tr>`).join('')}</table></div>
+
+    <button onclick="PE.mats.push({n:'',q:''});pe2()">Adicionar material</button>
+
+    <div class="form" style="margin-top:14px"><button class="pri" onclick="salvaPeca()">Salvar peça</button><button onclick="go('pecas')">Cancelar</button>${PE.id?`<button onclick="apaga('pecas','${PE.id}')">Apagar peça</button>`:''}</div>`;
+  }
+
+  async function salvaPeca(){if(!PE.name.trim())return alert('Informe o nome da peça.');await api('/api/pecas','POST',PE);go('pecas')}
+
+  /* ---------- cálculos de usinagem ---------- */
+  const ZF=[['inicio','Início (data e hora)','datetime-local'],['pini','Prof. inicial (mm)'],['pfin','Prof. final (mm)'],['lfundo','Largura no fundo (mm)'],['grau','Grau do friso'],['pp','Prof. por passe (mm)'],['rpm','RPM'],['avanco','Avanço (mm/rot)'],['aux','Tempo aux. por passe (min)'],['qtd','Qtd. de frisos'],['feitos','Frisos prontos'],['t1m','Tempo real do 1º friso (hh:mm:ss)','text']];
+
+  const ZD=[['inicio','Início (data e hora)','datetime-local'],['di','Ø inicial (mm)'],['df','Ø final (mm)'],['cp','Comprimento (mm)'],['rpm','RPM'],['av','Avanço (mm/rot)'],['ap','Prof. por passe (mm, raio)']];
+
+  const zf=n=>isFinite(n)?(Math.round(n*100)/100).toString().replace('.',','):'—';
+
+  const tmn=v=>{const p=String(v||'').replace(',','.').split(':').map(x=>parseFloat(x)||0);return p.length>=3?p[0]*60+p[1]+p[2]/60:p.length===2?p[0]+p[1]/60:p[0]||0};
+
+  const prev=(o,est)=>{const a=new Date(o.inicio);return!isNaN(a)&&est>0?[['Início',a.toLocaleString('pt-BR')],['Término previsto',new Date(a.getTime()+est*60000).toLocaleString('pt-BR')]]:[]};
+
+  function calcF(o){
+    const g=k=>+String(o[k]||'').replace(',','.')||0,prof=Math.max(0,g('pfin')-g('pini')),larg=g('lfundo')+2*prof*Math.tan(g('grau')/2*Math.PI/180);
+
+    const passes=g('pp')>0?Math.ceil(prof/g('pp')-1e-9):0,corte=g('avanco')*g('rpm')>0?prof/(g('avanco')*g('rpm')):0,t1=tmn(o.t1m),por=t1>0?t1:corte+passes*g('aux'),rest=Math.max(0,g('qtd')-g('feitos'));
+
+    return[['Profundidade total',zf(prof)+' mm'],['Largura na crista',zf(larg)+' mm'],['Passes por friso',passes],['Tempo de corte por friso',fm(corte)],['Tempo por friso',fm(por)],['Frisos restantes',rest],['Estimativa de horas',fm(por*rest)],...prev(o,por*rest)];
+  }
+
+  function calcD(o){
+    const g=k=>+String(o[k]||'').replace(',','.')||0,mat=Math.max(0,g('di')-g('df')),passes=g('ap')>0?Math.ceil(mat/2/g('ap')-1e-9):0,  tp=g('rpm')*g('av')>0?g('cp')/(g('rpm')*g('av')):0;
+
+    return[['Material a tirar no diâmetro',zf(mat)+' mm'],['Passes até o Ø final',passes],['Tempo por passe',fm(tp)],['Estimativa de horas',fm(passes*tp)],...prev(o,passes*tp)];
+  }
+  function calc(){
+    const t=CZ.t,Z=t==='f'?ZF:ZD,o=CZ[t];
+    $('#v').innerHTML=`<h2>Cálculos de usinagem</h2><div class="form"><button class="${t==='f'?'pri':''}" onclick="CZ.t='f';calc()">Friso</button><button class="${t==='d'?'pri':''}" onclick="CZ.t='d';calc()">Ø Externo</button></div>
+
+    <div class="form">${Z.map(([k,l,ty])=>`<label>${l}<input data-z="${k}" type="${ty||'text'}" inputmode="${ty?'':'decimal'}" value="${esc(o[k]||'')}"></label>`).join('')}</div><div class="res" id="zr"></div>`;
+
+    zr();
+  }
+
+  const zr=()=>{$('#zr').innerHTML=(CZ.t==='f'?calcF:calcD)(CZ[CZ.t]).map(([a,b])=>`${esc(a)}: <b>${esc(b)}</b>`).join('<br>')};
+
+  /* ---------- campos ligados ao que se digita ---------- */
+  document.addEventListener('input',e=>{
+    const t=e.target,d=t.dataset;
+    if(d.z){CZ[CZ.t][d.z]=t.value;zr()}
+    else if(d.e){const k=d.e.split('.');let o=PE;k.slice(0,-1).forEach(x=>o=o[x]);const l=k.at(-1);o[l]=l==='a'||l==='b'?num(t.value):t.value}
+    else if(F&&V==='novo'){
+      if(d.f)F[d.f]=t.value;else if(d.a){const[k,i]=d.a.split(':');F[k][+i]=t.value}else return;
+      resumo();
+    }
+  });
+
+  (async()=>{INFO=await api('/api/info');go('novo')})();
+
+</script>
+</body>
+</html>
