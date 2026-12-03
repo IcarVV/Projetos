@@ -1,0 +1,633 @@
+[
+ {
+  "id": "d0",
+  "name": "CAMISA NOVA 78\" SEM DRENAGEM",
+  "desc": "40 FRISOS DE 1/2\" FERRO FUNDIDO GG25",
+  "acts": [
+   {
+    "n": "Montagem do dispositivo",
+    "a": 60,
+    "b": 240
+   },
+   {
+    "n": "Usinagem do Ø externo",
+    "a": 480,
+    "b": 1140
+   },
+   {
+    "n": "Usinagem da face",
+    "a": 600,
+    "b": 780
+   },
+   {
+    "n": "Usinagem de desbaste dos frisos",
+    "a": 900,
+    "b": 900
+   },
+   {
+    "n": "Usinagem de acabamento dos frisos",
+    "a": 300,
+    "b": 300
+   },
+   {
+    "n": "Usinagem do Ø interno",
+    "a": 720,
+    "b": 840
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA XNMJ 151380",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA SNMA 190616 UC 5115",
+    "q": "6"
+   },
+   {
+    "n": "PASTILHA CNMA 190616 UC 5115",
+    "q": "3"
+   },
+   {
+    "n": "PASTILHA METAL DURO K10 MICROGRÃO PH O321",
+    "q": "7"
+   },
+   {
+    "n": "BROCA DE AÇO RAPIDO",
+    "q": "2"
+   },
+   {
+    "n": "MACHO",
+    "q": "2"
+   }
+  ]
+ },
+ {
+  "id": "d1",
+  "name": "CAMISA NOVA 78\" COM DRENAGEM",
+  "desc": "40 FRISOS DE 1/2\" COM 1900 FUROS DRENAGEM / FERRO FUNDIDO GG25",
+  "acts": [
+   {
+    "n": "Montagem do dispositivo",
+    "a": 60,
+    "b": 240
+   },
+   {
+    "n": "Usinagem do Ø externo",
+    "a": 480,
+    "b": 1140
+   },
+   {
+    "n": "Usinagem da face",
+    "a": 600,
+    "b": 780
+   },
+   {
+    "n": "Usinagem de desbaste dos frisos",
+    "a": 900,
+    "b": 900
+   },
+   {
+    "n": "Usinagem de acabamento dos frisos",
+    "a": 300,
+    "b": 300
+   },
+   {
+    "n": "Usinagem dos canais oring das faces",
+    "a": 90,
+    "b": 180
+   },
+   {
+    "n": "Furação do coletor de drenagem",
+    "a": 3600,
+    "b": 3600
+   },
+   {
+    "n": "Furação do alojamento das boquilhas",
+    "a": 720,
+    "b": 720
+   },
+   {
+    "n": "Montagem das boquilhas",
+    "a": 600,
+    "b": 720
+   },
+   {
+    "n": "Usinagem das boquilhas",
+    "a": 540,
+    "b": 780
+   },
+   {
+    "n": "Usinagem do Ø interno e rebaixo",
+    "a": 720,
+    "b": 840
+   },
+   {
+    "n": "Furação da face para flange  e colarinho",
+    "a": 1200,
+    "b": 1200
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA XNMJ 151380",
+    "q": "2"
+   },
+   {
+    "n": "SNMA 190616 UC 5115",
+    "q": "6"
+   },
+   {
+    "n": "CNMA 190616 UC 5115",
+    "q": "3"
+   },
+   {
+    "n": "METAL DURO K10 MICROGRÃO PH O321",
+    "q": "10"
+   },
+   {
+    "n": "BROCA AÇO  RAPIDO Ø13",
+    "q": "4"
+   },
+   {
+    "n": "SUPORTE PASTILHA TCD 12D",
+    "q": "2"
+   },
+   {
+    "n": "SUPORTE PASTILHA TCD 8D",
+    "q": "1"
+   },
+   {
+    "n": "PASTILHA TCD 160 PTT9080 DE GRAU",
+    "q": "8"
+   },
+   {
+    "n": "PASTILHA TCD 160 PTT 9080 RETA",
+    "q": "4"
+   },
+   {
+    "n": "BROCA AÇO RAPIDO 33MM",
+    "q": "1"
+   },
+   {
+    "n": "MACHO 1 3/4\"",
+    "q": "1"
+   },
+   {
+    "n": "COLA TRAVA",
+    "q": "7"
+   }
+  ]
+ },
+ {
+  "id": "d2",
+  "name": "CAMISA VELHA 78\" SEM DRENAGEM REFRISADA",
+  "desc": "40 FRISOS DE 1/2\" FERRO FUNDIDO GG25",
+  "acts": [
+   {
+    "n": "Montagem do dispositivo",
+    "a": 60,
+    "b": 240
+   },
+   {
+    "n": "Usinagem do Ø externo",
+    "a": 480,
+    "b": 480
+   },
+   {
+    "n": "Usinagem desbaste dos frisos",
+    "a": 720,
+    "b": 900
+   },
+   {
+    "n": "Usinagem de acabamento dos frisos",
+    "a": 480,
+    "b": 300
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA XNMJ 151380",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA SNMA 190616 UC 5115",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA RNMA 19",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA METAL DURO K10 MICROGRÃO PH O321",
+    "q": "5"
+   }
+  ]
+ },
+ {
+  "id": "d3",
+  "name": "EIXO NOVO 78\"",
+  "desc": "5 METROS DE COMPRIMENTO / MATERIAL AÇO FORJADO 1045",
+  "acts": [
+   {
+    "n": "Usinagem do furo do centro e face",
+    "a": 360,
+    "b": 360
+   },
+   {
+    "n": "Usinagem de formatação",
+    "a": 2400,
+    "b": 3600
+   },
+   {
+    "n": "Usinagem de acabamento",
+    "a": 1200,
+    "b": 1800
+   },
+   {
+    "n": "Polimento",
+    "a": 480,
+    "b": 480
+   },
+   {
+    "n": "Usinagem quadrado / chaveta",
+    "a": 1920,
+    "b": 1920
+   },
+   {
+    "n": "Furação da face",
+    "a": 480,
+    "b": 480
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA SNMG 190616 TH T9125",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA SNMG 190608 TM T9125",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA SNMM 2507 24 TUS T9125",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA CNMG 190608 TM T9125",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA R16 RCMX 320900 TT 7100",
+    "q": "1"
+   },
+   {
+    "n": "PASTILHA R10 RCMM 2006 MO 61 T9125",
+    "q": "1"
+   },
+   {
+    "n": "DISCO FLAP GR80 7\"",
+    "q": "8"
+   },
+   {
+    "n": "RODA  LIXA GR80",
+    "q": "6"
+   },
+   {
+    "n": "PASTILHA 3 PKT",
+    "q": "5"
+   },
+   {
+    "n": "PASTILHA SNMX",
+    "q": "12"
+   },
+   {
+    "n": "PASTILHA TNMX",
+    "q": "6"
+   },
+   {
+    "n": "BROCA DE CENTRO",
+    "q": "1"
+   },
+   {
+    "n": "BROCA AÇO RAPIDO",
+    "q": "1"
+   }
+  ]
+ },
+ {
+  "id": "d4",
+  "name": "PENTE NOVO INFERIOR 78\"",
+  "desc": "40 FRISOS DE 1/2\" FERRO FUNDIDO GG50",
+  "acts": [
+   {
+    "n": "Usinagem do perfil / comprimento",
+    "a": 600,
+    "b": 1200
+   },
+   {
+    "n": "Usinagem dos frisos",
+    "a": 900,
+    "b": 1680
+   },
+   {
+    "n": "Usinagem da furação",
+    "a": 120,
+    "b": 120
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA SPQX",
+    "q": "42"
+   },
+   {
+    "n": "PASTILHA RDMW",
+    "q": "5"
+   },
+   {
+    "n": "PASTILHA TNMX",
+    "q": "5"
+   }
+  ]
+ },
+ {
+  "id": "d5",
+  "name": "PENTE NOVO SUPERIOR 78\"",
+  "desc": "40 FRISOS DE 1/2\" CHAPA 2 1/2\" AÇO A 36",
+  "acts": [
+   {
+    "n": "Usinagem do perfil / comprimento",
+    "a": 360,
+    "b": 900
+   },
+   {
+    "n": "Usinagem dos frisos",
+    "a": 960,
+    "b": 1200
+   },
+   {
+    "n": "Usinagem da furação",
+    "a": 120,
+    "b": 120
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA TNNX",
+    "q": "5"
+   },
+   {
+    "n": "PASTILHA XNHQ",
+    "q": "42"
+   }
+  ]
+ },
+ {
+  "id": "d6",
+  "name": "BAGACEIRA NOVA 78\"",
+  "desc": "40 FRISOS DE 1/2\" FERRO FUNDIDO GG50",
+  "acts": [
+   {
+    "n": "Usinagem da faces",
+    "a": 240,
+    "b": 240
+   },
+   {
+    "n": "Usinagem do perfil",
+    "a": 600,
+    "b": 600
+   },
+   {
+    "n": "Usinagem dos frisos de entrada",
+    "a": 600,
+    "b": 480
+   },
+   {
+    "n": "Usinagem dos frisos de saida",
+    "a": 840,
+    "b": 840
+   },
+   {
+    "n": "Usinagem da barriga",
+    "a": 600,
+    "b": 600
+   },
+   {
+    "n": "Usinagem de acabamento",
+    "a": 300,
+    "b": 180
+   },
+   {
+    "n": "Usinagem da furação",
+    "a": 240,
+    "b": 120
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA LNE",
+    "q": "42"
+   },
+   {
+    "n": "PASTILHA RDMW",
+    "q": "5"
+   },
+   {
+    "n": "PASTILHA TNMX",
+    "q": "5"
+   }
+  ]
+ },
+ {
+  "id": "d7",
+  "name": "RODETE NOVO 78\"",
+  "desc": "MATERIAL AÇO FORJADO 1045",
+  "acts": [
+   {
+    "n": "Usinagem do Ø interno",
+    "a": 900,
+    "b": 1200
+   },
+   {
+    "n": "Usinagem de face",
+    "a": 600,
+    "b": 900
+   },
+   {
+    "n": "Polimento",
+    "a": 240,
+    "b": 240
+   },
+   {
+    "n": "Usinagem do Ø externo",
+    "a": 900,
+    "b": 900
+   },
+   {
+    "n": "Usinagem das chaveta",
+    "a": 480,
+    "b": 1200
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA SNMG 190616 TH T9125",
+    "q": "3"
+   },
+   {
+    "n": "PASTILHA SNMG 190608 TM T9125",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA SNNN 2507 24 TUS T9125",
+    "q": "1"
+   },
+   {
+    "n": "RODA  LIXA GR80",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA R10 RCMM 2006 MO 61 T9125",
+    "q": "1"
+   },
+   {
+    "n": "PASTILHA 3PKT",
+    "q": "5"
+   }
+  ]
+ },
+ {
+  "id": "d8",
+  "name": "RODETE RECUPERADO 78\"",
+  "desc": "MATERIAL AÇO FORJADO 1045",
+  "acts": [
+   {
+    "n": "Usinagem do Ø interno",
+    "a": 540,
+    "b": 540
+   },
+   {
+    "n": "Usinagem de face",
+    "a": 240,
+    "b": 240
+   },
+   {
+    "n": "Usinagem das chaveta",
+    "a": 1200,
+    "b": 1200
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA SNMG 190616 TH T9125",
+    "q": "3"
+   },
+   {
+    "n": "PASTILHA SNMG 190608 TM T9125",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA 3PKT",
+    "q": "5"
+   }
+  ]
+ },
+ {
+  "id": "d9",
+  "name": "FLANGE NOVO 78\"",
+  "desc": "AÇO SAE 1045 OU A36",
+  "acts": [
+   {
+    "n": "Usinagem do Ø externo",
+    "a": 120,
+    "b": 480
+   },
+   {
+    "n": "Usinagem da face",
+    "a": 960,
+    "b": 960
+   },
+   {
+    "n": "Usinagem do Ø interno",
+    "a": 120,
+    "b": 360
+   },
+   {
+    "n": "Furação",
+    "a": 960,
+    "b": 1440
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA CNMG 190608 TM T9125",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA CNMG 190616 TM T9125",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA RNMA 19",
+    "q": "1"
+   },
+   {
+    "n": "PASTILHA R6 RCMM 1204 MO 61 T9125",
+    "q": "1"
+   },
+   {
+    "n": "PASTILHA TCD 16 RETA",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA TNMG 3309",
+    "q": "4"
+   },
+   {
+    "n": "PASTILHA TCMT 16",
+    "q": "5"
+   }
+  ]
+ },
+ {
+  "id": "d10",
+  "name": "FLANGE CHAPEADO 78\"",
+  "desc": "AÇO SAE 1045 OU A36",
+  "acts": [
+   {
+    "n": "Usinagem do Ø externo",
+    "a": null,
+    "b": 300
+   },
+   {
+    "n": "Usinagem da face",
+    "a": null,
+    "b": 720
+   },
+   {
+    "n": "Usinagem do Ø interno",
+    "a": null,
+    "b": 180
+   }
+  ],
+  "mats": [
+   {
+    "n": "PASTILHA CNMG 190608 TM T9125",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA CNMG 190616 TM T9125",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA RNMA 19",
+    "q": "2"
+   },
+   {
+    "n": "PASTILHA R6 RCMM 1204 MO 61 T9125",
+    "q": "1"
+   }
+  ]
+ }
+]
