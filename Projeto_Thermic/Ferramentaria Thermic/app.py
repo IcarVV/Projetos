@@ -1,11 +1,4 @@
-"""Thermic - Ferramentaria: registro de saída de ferramentas.
-
-COMO RODAR (no PC da empresa):
-  1) pip install flask waitress
-  2) Coloque app.py, index.html, LogoThermic.png e LogoThermic.ico na mesma pasta
-  3) python app.py (ou iniciar.bat)  ->  nos outros aparelhos (mesma rede): http://IP-DO-PC:5001
-Os dados ficam em ferramentaria.db (copie esse arquivo para fazer backup).
-
+"""
 INTEGRAÇÃO: para puxar OP e recurso, o programa LÊ (somente leitura) o cronoanalise.db do outro sistema.
 Se ele não estiver em C:\\Cronoanalise, escreva o caminho completo dele numa linha do arquivo
 caminho_cronoanalise.txt, na mesma pasta deste programa. Nada é gravado no banco da cronoanálise.
