@@ -202,9 +202,9 @@
   .seg{display:flex;margin-bottom:10px}
   .seg button{border-radius:0}
   .seg button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
-  #gr .resumo{color:var(--mut);margin-bottom:6px}
-  #gr .lin{display:grid;grid-template-columns:minmax(120px,240px) 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linha)}
-  #gr .lb{overflow-wrap:anywhere}
+  .gx .resumo{color:var(--mut);margin-bottom:6px}
+  .gx .lin{display:grid;grid-template-columns:minmax(120px,240px) 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linha)}
+  .gx .lb{overflow-wrap:anywhere}
   .barra{background:var(--chapa);height:22px}
   .barra i{display:block;height:100%;background:var(--aco)}
   .vl{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
@@ -212,12 +212,13 @@
 
   .lk{border:0;background:none;padding:0;min-height:0;color:var(--aco);font-weight:600;text-decoration:underline;text-align:left}
   .estouro .lk{color:#fff}
-  dialog{width:min(720px,94vw);max-height:85vh;padding:0;border:0;border-top:6px solid var(--azul);background:var(--papel);color:var(--aco)}
+  dialog{width:min(900px,94vw);max-height:85vh;padding:0;border:0;border-top:6px solid var(--azul);background:var(--papel);color:var(--aco)}
   dialog::backdrop{background:rgba(0,0,0,.5)}
   .dc{padding:16px 20px}
   .dc .sub{margin:0 0 10px;color:var(--mut)}
   .dc .resumo{margin:8px 0 0;color:var(--mut)}
   .dc .fecha{margin-top:14px}
+  .dc h3{margin:18px 0 6px;font-size:16px}
 
   #usr{align-self:center}
 
@@ -287,10 +288,10 @@
     td[data-l]{text-align:right}
     td[data-l]::before{flex:none;text-align:left}
 
-    #gr .lin{grid-template-columns:1fr auto}
-    #gr .lb{grid-column:1}
-    #gr .vl{grid-column:2;grid-row:1}
-    #gr .barra{grid-column:1/-1;grid-row:2}
+    .gx .lin{grid-template-columns:1fr auto}
+    .gx .lb{grid-column:1}
+    .gx .vl{grid-column:2;grid-row:1}
+    .gx .barra{grid-column:1/-1;grid-row:2}
     
   }
 </style>
@@ -343,7 +344,7 @@
         <button id="g1" aria-pressed="true" onclick="gmod('motivo')">Por motivo</button>
         <button id="g2" aria-pressed="false" onclick="gmod('nome')">Por operador</button>
       </div>
-      <div id="gr"></div>
+      <div id="gr" class="gx"></div>
     </section>
   </main>
   <dialog id="dlg"><div class="dc"><div id="dlgc"></div><button class="pri fecha" onclick="fechar()">Fechar</button></div></dialog>
@@ -354,7 +355,7 @@
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
     const dia=()=>$('#dia').value;
-    let D,CK,T0=0,TICK=false,SIG='',AGR='motivo',ABERTO=null;
+    let D,CK,T0=0,TICK=false,SIG='',AGR='motivo',ABERTO=null,MES=null;
     async function api(u,m='GET',b){
       const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)});
       if(r.status===401){const t=await r.text();location='/login'+(t.startsWith('Sessão')?'?encerrado=1':'');throw 0}
@@ -400,7 +401,7 @@
       if(TICK&&D.pausas.some(p=>!p.fim))grafico(dt);
     }
 
-    function abrir(id){ABERTO={t:'p',k:id};modal();if(!$('#dlg').open)$('#dlg').showModal()}
+    function abrir(id){ABERTO={t:'p',k:id};MES=null;modal();if(!$('#dlg').open)$('#dlg').showModal();mesCarrega()}
     function abrirG(k){
       if(AGR==='motivo'){ABERTO={t:'m',k};modal();if(!$('#dlg').open)$('#dlg').showModal()}
       else{const t=D.turnos.find(x=>x.nome===k);if(t)abrir(t.id)}
@@ -428,9 +429,31 @@
       $('#dlgc').innerHTML=`<h2>${esc(tit)}</h2><p class="sub">${esc(sub)}</p>`
         +(ps.length
           ?`<div class="scroll"><table><tr class="cab">${cab}</tr>${ps.map(p=>`<tr class="${p.fim?'':'aberta'}">${lin(p)}</tr>`).join('')}</table></div><p class="resumo">${ps.length} pausa${ps.length>1?'s':''}, ${tk(tot,ab)} no total</p>`
-          :'<p class="vazio">Nenhuma pausa registrada neste dia.</p>');
+          :'<p class="vazio">Nenhuma pausa registrada neste dia.</p>')+(o.t==='p'?'<div id="mes"></div>':'');
+      if(o.t==='p')mesRender();
     }
 
+    async function mesCarrega(mes){
+      const o=ABERTO;if(!o||o.t!=='p')return;
+      const t=D.turnos.find(x=>x.id===o.k);if(!t)return;
+      if(!MES||MES.nome!==t.nome)MES={nome:t.nome,mes:D.data.slice(0,7),modo:'motivo',d:null};
+      if(mes)MES.mes=mes;
+      mesRender();
+      const ref=MES,d=await api('/api/operador?nome='+encodeURIComponent(ref.nome)+'&mes='+ref.mes);
+      if(MES===ref&&ref.mes===d.mes){ref.d=d;mesRender()}
+    }
+    function mesRender(){
+      const el=$('#mes');if(!el||!MES)return;
+      const d=MES.d,L=d?d.pausas:[],tot=L.reduce((a,p)=>a+p.dur,0),g={},mo=MES.modo==='motivo';
+      L.forEach(p=>{const k=mo?p.motivo:p.data;(g[k]=g[k]||{s:0,n:0}).s+=p.dur;g[k].n++});
+      const li=Object.entries(g).sort(mo?(a,b)=>b[1].s-a[1].s:(a,b)=>a[0].localeCompare(b[0])),mx=Math.max(1,...li.map(x=>x[1].s));
+      const lb=k=>mo?k:k.slice(8)+'/'+k.slice(5,7),pl=(n,s,p)=>n+' '+(n==1?s:p);
+      el.innerHTML=`<h3>Pausas no mês</h3><div class="form"><label>Mês<input type="month" id="mm" value="${MES.mes}"></label><div class="seg"><button aria-pressed="${mo}" onclick="MES.modo='motivo';mesRender()">Por motivo</button><button aria-pressed="${!mo}" onclick="MES.modo='dia';mesRender()">Por dia</button></div></div>`
+        +(!d?'<p class="vazio">Carregando…</p>':!L.length?'<p class="vazio">Nenhuma pausa deste operador neste mês.</p>'
+        :`<div class="resumo">${pl(L.length,'pausa','pausas')} em ${pl(d.dias_trab,'dia trabalhado','dias trabalhados')}, ${fmt(tot)} no total (média de ${fmt(tot/Math.max(1,d.dias_trab))} por dia)</div>
+        <div class="gx">${li.map(([k,v])=>`<div class="lin"><span class="lb">${esc(lb(k))}</span><span class="barra"><i style="width:${Math.max(2,v.s/mx*100)}%"></i></span><span class="vl">${fmt(v.s)} <small>(${v.n}x)</small></span></div>`).join('')}</div>
+        <h3>Detalhamento</h3><div class="scroll"><table><tr class="cab"><th>Dia</th><th>Início</th><th>Fim</th><th>Duração</th><th>OP / peça</th><th>Motivo</th></tr>${L.map(p=>`<tr><td data-l="Dia">${p.data.split('-').reverse().join('/')}</td><td data-l="Início">${p.inicio}</td><td data-l="Fim">${p.fim||'em andamento'}</td><td data-l="Duração">${fmt(p.dur)}</td><td data-l="OP / peça">${esc(p.os)}</td><td data-l="Motivo">${esc(p.motivo)}</td></tr>`).join('')}</table></div>`);
+    }
     function grafico(dt){
       const g={};let ts=0,tn=0;
       D.pausas.forEach(p=>{
@@ -487,7 +510,7 @@
         :'<tr><td class="vazio">Nenhuma OP anexada neste dia.</td></tr>';
       fill($('#ot'),'<option value="">Escolha o operador</option>'+D.turnos.map(t=>`<option value="${t.id}">${esc(t.nome)} (${esc(t.processo)})</option>`).join(''));
       grafico(0);
-      if($('#dlg').open)modal();
+      if($('#dlg').open){modal();if(ABERTO&&ABERTO.t==='p')mesCarrega()}
 
       fill($('#pt'),'<option value="">Escolha o operador</option>'+D.turnos.map(t=>`<option value="${t.id}">${esc(t.nome)} (${esc(t.processo)})</option>`).join(''));
 
@@ -531,6 +554,7 @@
     $('#dia').onchange=()=>load();
     $('#dlg').onclick=e=>{if(e.target===e.currentTarget)fechar()};
     $('#dlg').onclose=()=>{ABERTO=null};
+    $('#dlg').onchange=e=>{if(e.target.id==='mm'&&e.target.value)mesCarrega(e.target.value)};
     $('#gr').onclick=e=>{const b=e.target.closest('.lk');if(b)abrirG(b.dataset.k)};
     load();
     setInterval(()=>{if(!document.hidden)load(true)},2000);
