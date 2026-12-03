@@ -337,6 +337,27 @@ def api_dia():
                    turnos=ts, pausas=ps, ops=ops_do_dia(data), motivos=MOTIVOS, alerta_min=ALERTA_MIN)
 
 
+@app.get("/api/operador")
+def api_operador():
+    """Pausas de um operador no mês (todos os dias em que ele deu entrada)."""
+    nome = txt(request.args.get("nome"))
+    mes = request.args.get("mes") or date.today().strftime("%Y-%m")
+    if not nome or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", mes):
+        raise Invalido("Operador ou mês inválido.")
+    hoje, ag = date.today().isoformat(), seg(agora())
+    with db() as c:
+        ps = [dict(r) for r in c.execute(
+            "SELECT p.os, p.inicio, p.fim, p.motivo, t.data, t.nome FROM pausas p JOIN turnos t ON t.id=p.turno_id "
+            "WHERE t.data LIKE ? ORDER BY t.data, p.inicio", (mes + "-%",))]
+        dias = {r["data"] for r in c.execute("SELECT data, nome FROM turnos WHERE data LIKE ?", (mes + "-%",))
+                if r["nome"].casefold() == nome.casefold()}
+    ps = [p for p in ps if p["nome"].casefold() == nome.casefold()]
+    for p in ps:
+        fim = seg(p["fim"]) if p["fim"] else (ag if p["data"] == hoje else seg(p["inicio"]))
+        p["dur"] = max(0, fim - seg(p["inicio"]))
+    return jsonify(nome=nome, mes=mes, dias_trab=len(dias), pausas=ps)
+
+
 @app.post("/api/turno")
 def novo_turno():
     j = request.get_json()
