@@ -76,6 +76,8 @@ with db() as c:
         senha TEXT, ativo INTEGER DEFAULT 1);
     CREATE TABLE IF NOT EXISTS config(chave TEXT PRIMARY KEY, valor TEXT);
     CREATE TABLE IF NOT EXISTS ops(id INTEGER PRIMARY KEY AUTOINCREMENT, turno_id INTEGER, op TEXT,
+        inicio TEXT, fim TEXT);
+    CREATE TABLE IF NOT EXISTS maquinas(id INTEGER PRIMARY KEY AUTOINCREMENT, turno_id INTEGER, maquina TEXT,
         inicio TEXT, fim TEXT);""")
     try:  # guarda o código da sessão ativa de cada login (um login = um aparelho por vez)
         c.execute("ALTER TABLE usuarios ADD COLUMN sessao TEXT")
@@ -137,6 +139,20 @@ def ops_do_dia(data):
     for o in lista:
         fim = seg(o["fim"]) if o["fim"] else (ag if hoje else seg(o["inicio"]))
         o["dur"] = max(0, fim - seg(o["inicio"]))
+    return lista
+
+
+def maquinas_do_dia(data):
+    """Períodos de cada operador em cada máquina no dia, com a duração em segundos."""
+    hoje = data == date.today().isoformat()
+    ag = seg(agora())
+    with db() as c:
+        lista = [dict(r) for r in c.execute(
+            "SELECT m.*, t.nome, t.saida_final FROM maquinas m JOIN turnos t ON t.id=m.turno_id "
+            "WHERE t.data=? ORDER BY m.inicio, m.id", (data,))]
+    for m in lista:  # período aberto vai até a saída final do operador (ou até agora, se for hoje)
+        fim = seg(m["fim"]) if m["fim"] else (seg(m["saida_final"]) if m["saida_final"] else (ag if hoje else seg(m["inicio"])))
+        m["dur"] = max(0, fim - seg(m["inicio"]))
     return lista
 
 
@@ -334,7 +350,7 @@ def api_dia():
     ts, ps = dados(data)
     return jsonify(data=data, hoje=date.today().isoformat(), agora=agora(),  
                    usuario=(usuario_atual() or {"nome": ""})["nome"],
-                   turnos=ts, pausas=ps, ops=ops_do_dia(data), motivos=MOTIVOS, alerta_min=ALERTA_MIN)
+                   turnos=ts, pausas=ps, ops=ops_do_dia(data), maquinas=maquinas_do_dia(data), motivos=MOTIVOS, alerta_min=ALERTA_MIN)
 
 
 @app.get("/api/operador")
@@ -368,8 +384,9 @@ def novo_turno():
     with db() as c:
         if c.execute("SELECT 1 FROM turnos WHERE data=? AND lower(nome)=lower(?)", (data, nome)).fetchone():
             return "Esse operador já tem entrada registrada neste dia.", 400
-        c.execute("INSERT INTO turnos(data,nome,processo,entrada) VALUES(?,?,?,?)",
-                  (data, nome, proc, hora(j.get("hora")) or agora()))
+        ent = hora(j.get("hora")) or agora()
+        cur = c.execute("INSERT INTO turnos(data,nome,processo,entrada) VALUES(?,?,?,?)", (data, nome, proc, ent))
+        c.execute("INSERT INTO maquinas(turno_id,maquina,inicio) VALUES(?,?,?)", (cur.lastrowid, proc, ent))
     return jsonify(ok=True)
 
 
@@ -391,6 +408,7 @@ def del_turno(i):
     with db() as c:
         c.execute("DELETE FROM pausas WHERE turno_id=?", (i,))
         c.execute("DELETE FROM ops WHERE turno_id=?", (i,))
+        c.execute("DELETE FROM maquinas WHERE turno_id=?", (i,))
         c.execute("DELETE FROM turnos WHERE id=?", (i,))
     return jsonify(ok=True)
 
@@ -475,6 +493,48 @@ def del_op(i):
     return jsonify(ok=True)
 
 
+@app.post("/api/maquina")
+def troca_maquina():
+    """Troca a máquina do operador: encerra o período na máquina atual e abre outro na nova."""
+    j = request.get_json()
+    nova = txt(j.get("maquina"))
+    if not nova:
+        return "Informe a nova máquina.", 400
+    try:
+        tid = int(j.get("turno_id"))
+    except (TypeError, ValueError):
+        raise Invalido("Operador inválido.")
+    v = hora(j.get("hora")) or agora()
+    with db() as c:
+        t = c.execute("SELECT id, processo, entrada FROM turnos WHERE id=?", (tid,)).fetchone()
+        if not t:
+            return "Operador não encontrado.", 400
+        aberto = c.execute("SELECT id, maquina FROM maquinas WHERE turno_id=? AND fim IS NULL ORDER BY id DESC LIMIT 1", (tid,)).fetchone()
+        atual = aberto["maquina"] if aberto else t["processo"]
+        if atual.casefold() == nova.casefold():
+            return "O operador já está nessa máquina.", 400
+        if aberto:
+            c.execute("UPDATE maquinas SET fim=? WHERE id=?", (v, aberto["id"]))
+        else:  # turno antigo, sem histórico: o período anterior vai da entrada até a troca
+            c.execute("INSERT INTO maquinas(turno_id,maquina,inicio,fim) VALUES(?,?,?,?)", (tid, t["processo"], t["entrada"], v))
+        c.execute("INSERT INTO maquinas(turno_id,maquina,inicio) VALUES(?,?,?)", (tid, nova, v))
+        c.execute("UPDATE turnos SET processo=? WHERE id=?", (nova, tid))
+    return jsonify(ok=True)
+
+
+@app.post("/api/maquina/<int:i>")
+def set_maquina(i):
+    j = request.get_json()
+    if j["campo"] not in ("inicio", "fim"):
+        return "Campo inválido.", 400
+    v = hora(j["hora"]) if "hora" in j else agora()
+    if j["campo"] == "inicio" and not v:
+        return "O início não pode ficar vazio.", 400
+    with db() as c:
+        c.execute(f"UPDATE maquinas SET {j['campo']}=? WHERE id=?", (v, i))
+    return jsonify(ok=True)
+
+
 @app.get("/exportar")
 def exportar():
     data = dia_ok(request.args.get("data"))
@@ -496,7 +556,11 @@ def exportar():
     o.append(["Data", "Operador", "Processo", "OP/Peça", "Início", "Fim", "Duração"])
     for x in ops_do_dia(data):
         o.append([data, x["nome"], x["processo"], x["op"], x["inicio"], x["fim"], d(x["dur"])])
-    for ws, cols in ((a, "HIJKL"), (b, "G"), (o, "G")):
+    mq = wb.create_sheet("Máquinas")
+    mq.append(["Data", "Operador", "Máquina", "Início", "Fim", "Duração"])
+    for x in maquinas_do_dia(data):
+        mq.append([data, x["nome"], x["maquina"], x["inicio"], x["fim"] or x["saida_final"], d(x["dur"])])
+    for ws, cols in ((a, "HIJKL"), (b, "G"), (o, "G"), (mq, "F")):
         for cel in ws[1]:
             cel.font = Font(bold=True)
         ws.freeze_panes = "A2"

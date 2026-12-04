@@ -1,13 +1,22 @@
-"""
+"""Thermic - Ferramentaria: registro de saída de ferramentas.
+
+COMO RODAR (no PC da empresa):
+  1) pip install flask waitress
+  2) Coloque app.py, index.html, LogoThermic.png e LogoThermic.ico na mesma pasta
+  3) python app.py (ou iniciar.bat)  ->  nos outros aparelhos (mesma rede): http://IP-DO-PC:5001
+Os dados ficam em ferramentaria.db (copie esse arquivo para fazer backup).
+
 INTEGRAÇÃO: para puxar OP e recurso, o programa LÊ (somente leitura) o cronoanalise.db do outro sistema.
 Se ele não estiver em C:\\Cronoanalise, escreva o caminho completo dele numa linha do arquivo
 caminho_cronoanalise.txt, na mesma pasta deste programa. Nada é gravado no banco da cronoanálise.
 """
+import glob
 import logging
 import os
 import socket
 import sqlite3
 import sys
+import time
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
@@ -63,18 +72,25 @@ with db() as c:
 
 
 # ---------- leitura (somente leitura) do sistema de cronoanálise ----------
+_CACHE = {"t": 0, "p": ""}
+
+
 def caminho_crono():
     arq = os.path.join(PASTA, "caminho_cronoanalise.txt")
     if os.path.exists(arq):
         t = open(arq, encoding="utf-8").read().strip().strip('"')
         if t:
             return t
-    pai = os.path.dirname(PASTA)  # procura a cronoanálise ao lado desta pasta (Projeto_Thermic\C.A. Thermic)
-    candidatos = [os.path.join(pai, "C.A. Thermic", "cronoanalise.db"),
-                  os.path.join(pai, "C.A. Thermic", "dist", "cronoanalise.db"),
-                  r"C:\Cronoanalise\cronoanalise.db"]
-    achados = [p for p in candidatos if os.path.exists(p)]
-    return max(achados, key=os.path.getmtime) if achados else candidatos[0]  # vale o banco mexido mais recentemente
+    agr = time.time()  # evita varrer as pastas a cada pedido: confere de 30 em 30 segundos
+    if _CACHE["t"] and agr - _CACHE["t"] < 30:
+        return _CACHE["p"]
+    achados = []  # procura o cronoanalise.db em qualquer subpasta ao redor, em qualquer versão (C.A. Thermic V1.4...)
+    for raiz in (os.path.dirname(PASTA), os.path.dirname(os.path.dirname(PASTA))):
+        achados += glob.glob(os.path.join(glob.escape(raiz), "**", "cronoanalise.db"), recursive=True)
+    achados.append(r"C:\Cronoanalise\cronoanalise.db")
+    achados = [p for p in achados if os.path.exists(p)]
+    _CACHE.update(t=agr, p=max(achados, key=os.path.getmtime) if achados else r"C:\Cronoanalise\cronoanalise.db")
+    return _CACHE["p"]  # vale o banco mexido mais recentemente (a versão em uso)
 
 
 def abrir_crono():
@@ -126,7 +142,7 @@ def colaborador():
             return jsonify(achou=False, integracao=True)
         op = (um(c, "SELECT op FROM ops WHERE turno_id=? AND fim IS NULL ORDER BY id DESC LIMIT 1", (t["id"],), "op")
               or um(c, "SELECT os FROM pausas WHERE turno_id=? AND os<>'' ORDER BY id DESC LIMIT 1", (t["id"],), "os"))
-        return jsonify(achou=True, integracao=True, nome=t["nome"], recurso=t["processo"], op=op)
+        return jsonify(achou=True, integracao=True, nome=t["nome"], op=op)
     except sqlite3.Error:
         return jsonify(achou=False, integracao=False)
     finally:

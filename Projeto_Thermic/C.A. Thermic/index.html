@@ -317,6 +317,16 @@
       <div class="scroll"><table id="tt"></table></div>
     </section>
     <section>
+      <h2>Máquinas dos operadores</h2>
+      <div class="form">
+        <label>Operador<select id="mt"></select></label>
+        <label>Nova máquina / processo<input id="mnv" placeholder="Ex.: Torno 2" autocomplete="off"></label>
+        <label>Hora manual (vazio = hora do PC)<input id="mhi" type="time" step="1"></label>
+        <button class="pri" onclick="trocaMaq()">Trocar máquina</button>
+      </div>
+      <div class="scroll"><table id="tm"></table></div>
+    </section>
+    <section>
       <h2>Ordens de produção (OP)</h2>
       <div class="form">
         <label>Operador<select id="ot"></select></label>
@@ -363,7 +373,7 @@
       return r.json();
     }
 
-    const sig=d=>JSON.stringify([dia(),d.turnos.map(t=>[t.id,t.nome,t.processo,...C.map(c=>t[c])]),d.pausas.map(p=>[p.id,p.turno_id,p.os,p.inicio,p.fim,p.motivo]),d.ops.map(o=>[o.id,o.turno_id,o.op,o.inicio,o.fim])]);
+    const sig=d=>JSON.stringify([dia(),d.turnos.map(t=>[t.id,t.nome,t.processo,...C.map(c=>t[c])]),d.pausas.map(p=>[p.id,p.turno_id,p.os,p.inicio,p.fim,p.motivo]),d.ops.map(o=>[o.id,o.turno_id,o.op,o.inicio,o.fim]),d.maquinas.map(m=>[m.id,m.turno_id,m.maquina,m.inicio,m.fim])]);
     async function load(poll){
       const nd=await api('/api/dia?data='+dia());
       CK={t:Date.now(),s:nd.agora.split(':').reduce((a,x)=>a*60+ +x,0)}; // relógio do PC (servidor)
@@ -509,6 +519,11 @@
           +[...D.ops].sort((a,b)=>(a.fim?1:0)-(b.fim?1:0)).map(o=>`<tr class="${o.fim?'':'aberta'}"><td data-l="Operador"><button class="lk" title="Ver as pausas" onclick="abrir(${o.turno_id})">${esc(o.nome)}</button></td><td data-l="Processo">${esc(o.processo)}</td><td data-l="OP / peça"><b>${esc(o.op)}</b></td><td data-l="Início"><input type="time" step="1" value="${o.inicio}" onchange="setO(${o.id},'inicio',this.value)"></td><td data-l="Fim">${o.fim?`<input type="time" step="1" value="${o.fim}" onchange="setO(${o.id},'fim',this.value)">`:`<button onclick="setO(${o.id},'fim')">Encerrar OP</button>`}</td><td class="dur" data-l="Duração">${o.fim?fmt(o.dur):tk(o.dur,1)}</td><td><button class="x" title="Apagar" onclick="del('op',${o.id})">✕</button></td></tr>`).join('')
         :'<tr><td class="vazio">Nenhuma OP anexada neste dia.</td></tr>';
       fill($('#ot'),'<option value="">Escolha o operador</option>'+D.turnos.map(t=>`<option value="${t.id}">${esc(t.nome)} (${esc(t.processo)})</option>`).join(''));
+      $('#tm').innerHTML=D.maquinas.length
+        ?'<tr class="cab"><th>Operador</th><th>Máquina</th><th>Início</th><th>Fim</th><th>Duração</th></tr>'
+          +[...D.maquinas].sort((a,b)=>(a.fim||a.saida_final?1:0)-(b.fim||b.saida_final?1:0)).map(m=>`<tr class="${m.fim||m.saida_final?'':'aberta'}"><td data-l="Operador"><button class="lk" title="Ver as pausas" onclick="abrir(${m.turno_id})">${esc(m.nome)}</button></td><td data-l="Máquina"><b>${esc(m.maquina)}</b></td><td data-l="Início"><input type="time" step="1" value="${m.inicio}" onchange="setM(${m.id},'inicio',this.value)"></td><td data-l="Fim">${m.fim?`<input type="time" step="1" value="${m.fim}" onchange="setM(${m.id},'fim',this.value)">`:(m.saida_final||'em andamento')}</td><td class="dur" data-l="Duração">${m.fim||m.saida_final?fmt(m.dur):tk(m.dur,1)}</td></tr>`).join('')
+        :'<tr><td class="vazio">Nenhuma máquina registrada neste dia.</td></tr>';
+      fill($('#mt'),'<option value="">Escolha o operador</option>'+D.turnos.map(t=>`<option value="${t.id}">${esc(t.nome)} (${esc(t.processo)})</option>`).join(''));
       grafico(0);
       if($('#dlg').open){modal();if(ABERTO&&ABERTO.t==='p')mesCarrega()}
 
@@ -540,6 +555,13 @@
       load();
     }
 
+    async function trocaMaq(){
+      if(!$('#mt').value)return alert('Escolha o operador.');
+      await api('/api/maquina','POST',{turno_id:+$('#mt').value,maquina:$('#mnv').value,hora:$('#mhi').value});
+      ['#mnv','#mhi','#mt'].forEach(s=>$(s).value='');
+      load();
+    }
+    const setM=async(id,campo,hora)=>{await api('/api/maquina/'+id,'POST',{campo,hora});load()};
     async function novaOP(){
       if(!$('#ot').value)return alert('Escolha o operador da OP.');
       await api('/api/op','POST',{turno_id:+$('#ot').value,op:$('#oop').value,hora:$('#ohi').value});
