@@ -56,7 +56,7 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--linha);text-align:left}th{fo
       <label>Colaborador<input id="col" list="cols" placeholder="Nome" autocomplete="off"></label>
       <datalist id="cols"></datalist>
       <label>OP<input id="op" placeholder="Automático"></label>
-      <label>Recurso (máquina ou processo)<input id="rec" list="recs" placeholder="Automático" autocomplete="off"></label>
+      <label>Recurso (máquina ou processo)<input id="rec" list="recs" placeholder="Escolha ou digite a máquina" autocomplete="off"></label>
       <datalist id="recs"></datalist>
     </div>
     <p class="dica" id="dica"></p>
@@ -119,8 +119,8 @@ async function buscar(){
   const n=$('#col').value.trim();
   if(!n){$('#dica').textContent='';return}
   const r=await api('/api/colaborador?nome='+encodeURIComponent(n));
-  $('#op').value=r.achou?r.op:'';$('#rec').value=r.achou?r.recurso:'';
-  $('#dica').textContent=r.achou?(r.op?'OP e recurso puxados da cronoanálise.':'Colaborador achado na cronoanálise, mas sem OP anexada: informe a OP.')
+  $('#op').value=r.achou?r.op:'';
+  $('#dica').textContent=r.achou?(r.op?'OP puxada da cronoanálise. Informe o recurso (máquina).':'Colaborador achado na cronoanálise, mas sem OP anexada: informe a OP e o recurso.')
     :(r.integracao?'Colaborador não está nas entradas de hoje da cronoanálise: preencha OP e recurso.':'Cronoanálise não encontrada: preencha OP e recurso.');
 }
 async function salvar(){
