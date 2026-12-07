@@ -1,46 +1,52 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Galeria de desenhos e designs - Portfólio Ícaro Viccario.">
+    <title>Galeria | Ícaro Viccario</title>
+    <meta name="description" content="Galeria de desenhos, pôsteres e designs de Ícaro Viccario.">
+    <meta name="keywords" content="Portfólio, Projetos, Trabalhos acadêmicos, Engenharia da Computação">
     <meta name="author" content="Ícaro Viccario">
+    <link rel="canonical" href="https://portifolioicaro.com.br/Galeria/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Galeria | Ícaro Viccario">
+    <meta property="og:description" content="Galeria de desenhos, pôsteres e designs de Ícaro Viccario.">
+    <meta property="og:url" content="https://portifolioicaro.com.br/Galeria/">
+    <meta property="og:image" content="https://portifolioicaro.com.br/img/FotoIcaro.jpeg">
     <link rel="stylesheet" href="/CSS/styles.css">
     <link rel="icon" href="/img/Logo.ico" type="image/x-icon">
     <script src="/JS/Nav.js" defer></script>
-    <title>Galeria | Ícaro Viccario</title>
 </head>
+
 <body>
 
-    <div class="topo">
-        <h1>Portfólio Ícaro Viccario</h1>
-    </div>
+        <header class="topo">
+            <h1>Portfólio Ícaro Viccario</h1>
+        </header>
 
-    <nav class="navbar">
-        <div class="nav-logo">
+        <nav class="navbar" aria-label="Navegação principal">
+            <div class="nav-logo">
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/"><span aria-hidden="true">HOM3</span><span class="sr-only">Home</span></a></li>
+                    <li><a href="https://www.linkedin.com/in/%C3%ADcaro-viccario/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">L1NK3DIN</span><span class="sr-only">LinkedIn</span></a></li>
+                    <li><a href="/Projetos/"><span aria-hidden="true">PROJETO5</span><span class="sr-only">Projetos</span></a></li>
+                    <li><a href="/Galeria/"><span aria-hidden="true">GAL3R1A</span><span class="sr-only">Galeria</span></a></li>
+                    <li><a href="/Formulario/"><span aria-hidden="true">FALE COM1GO</span><span class="sr-only">Fale comigo</span></a></li>
+                </ul>
+            </div>
+        </nav>
 
-            <button class="nav-toggle" onclick="toggleMenu()">☰</button>
+        <main class="galeria">
 
-            
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/">HOM3</a></li>
-                <li><a href="https://www.linkedin.com/in/ícaro-viccario/" target="_blank">L1NK3DIN</a></li>
-                <li><a href="/Projetos/">PROJETO5</a></li>
-                <li><a href="/Galeria/">GAL3R1A</a></li>
-                <li><a href="/Formulario/">FALE COM1GO</a></li>
-            </ul>
+            <h1>Galeria</h1>
+            <p class="galeria-nota">Artes e pôsteres autorais. Quando retratam pessoas, bandas ou obras existentes, são fan arts: os personagens e marcas pertencem aos seus respectivos donos.</p>
 
-        </div>
-    </nav>
-
-    <main class="galeria">
-
-        <h1>Galeria</h1>
-
-        <div class="grade-galeria">
+            <div class="grade-galeria">
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_1.png" alt="Felps - Streamer" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_1.webp" width="624" height="624" alt="Felps - Streamer" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Felps - Streamer</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_1.png" download>BAIXAR</a>
@@ -48,7 +54,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_2.png" alt="Saiko - Youtuber" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_2.webp" width="624" height="624" alt="Saiko - Youtuber" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Saiko - Youtuber</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_2.png" download>BAIXAR</a>
@@ -56,7 +62,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_3.png" alt="Oli and Alissa - BMTH" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_3.webp" width="624" height="624" alt="Oli and Alissa - BMTH" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Oli and Alissa - BMTH</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_3.png" download>BAIXAR</a>
@@ -64,7 +70,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_4.png" alt="Vito - Youtuber" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_4.webp" width="720" height="720" alt="Vito - Youtuber" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Vito - Youtuber</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_4.png" download>BAIXAR</a>
@@ -72,7 +78,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_5.png" alt="Poster AMO - BMTH" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_5.webp" width="566" height="800" alt="Poster AMO - BMTH" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Poster AMO - BMTH</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_5.png" download>BAIXAR</a>
@@ -80,7 +86,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_6.png" alt="Poster AMO 2 - BMTH" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_6.webp" width="566" height="800" alt="Poster AMO 2 - BMTH" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Poster AMO 2 - BMTH</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_6.png" download>BAIXAR</a>
@@ -88,7 +94,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_7.png" alt="Poster DEHUMANIZED - BMTH" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_7.webp" width="566" height="800" alt="Poster DEHUMANIZED - BMTH" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Poster DEHUMANIZED - BMTH</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_7.png" download>BAIXAR</a>
@@ -96,7 +102,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_8.png" alt="Poster LV | Zero | Defante" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_8.webp" width="566" height="800" alt="Poster LV | Zero | Defante" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Poster LV | Zero | Defante</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_8.png" download>BAIXAR</a>
@@ -104,7 +110,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_9.png" alt="Poster Backrooms" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_9.webp" width="566" height="800" alt="Poster Backrooms" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Poster Backrooms</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_9.png" download>BAIXAR</a>
@@ -112,7 +118,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_10.png" alt="Poster Backrooms pool" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_10.webp" width="566" height="800" alt="Poster Backrooms pool" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Poster Backrooms pool</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_10.png" download>BAIXAR</a>
@@ -120,7 +126,7 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_11.png" alt="Poster Sempiterno - Filme" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_11.webp" width="566" height="800" alt="Poster Sempiterno - Filme" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
                     <span class="arte-titulo">Poster Sempiterno - Filme</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_11.png" download>BAIXAR</a>
@@ -128,21 +134,20 @@
             </figure>
 
             <figure class="arte">
-                <img src="/img/Galeria/desenho_12.png" alt="Arte logo" loading="lazy">
+                <img src="/img/Galeria/thumbs/desenho_12.webp" width="800" height="800" alt="Arte logo" loading="lazy" decoding="async">
                 <figcaption class="arte-legenda">
-                    <span class="arte-titulo">Poster Arte Logo</span>
+                    <span class="arte-titulo">Arte logo</span>
                     <a class="arte-baixar" href="/img/Galeria/desenho_12.png" download>BAIXAR</a>
                 </figcaption>
             </figure>
 
-        </div>
-    </main>
+            </div>
+        </main>
 
-    <span class="direitos">
-        &copy; 2026 Ícaro Viccario - Todos os direitos reservados.
-    </span>
-
-    <br>
+        <footer>
+            <span class="direitos">&copy; 2026 Ícaro Viccario - Todos os direitos reservados.</span>
+            <span class="direitos">Desenvolvido por Ícaro Viccario.</span>
+        </footer>
 
 </body>
 </html>

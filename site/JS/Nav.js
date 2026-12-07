@@ -1,48 +1,45 @@
-// Função para alternar o menu de navegação em dispositivos móveis
-function toggleMenu() {
-    document.getElementById ("navLinks") .classList.toggle ("active");
-}
-
-document.querySelectorAll(".nav-links a").forEach(link => {
-    link.addEventListener("click", () => {  
-        document.getElementById("navLinks").classList.remove("active");
-    });
-});
-
-// Função para rolar suavemente até o iframe de contato
-function scrollParaIframe() {
-    setTimeout(() => {
-        document
-            .getElementById("iframe-contato")
-            .scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 300);
-}
-
-// Adiciona destaque sutil aos números diferentes de zero na tabela
-document.querySelectorAll('.tabela-projetos td').forEach(td => {
-const valor = td.textContent.trim();
-if (valor !== '0' && valor !== '') {
-        td.style.color = '#b30000';
-        td.style.fontWeight = 'bold';
-    }
-});
-
-// Destaca o link ativo na navegação
-
+// Menu de navegação (mobile) e destaque do link ativo
 document.addEventListener("DOMContentLoaded", () => {
-  const links = document.querySelectorAll(".nav-links a");
+  const botao = document.getElementById("navToggle");
+  const menu = document.getElementById("navLinks");
 
-  // remove index.html e barra final
-  const normalize = (path) =>
-    path.replace("index.html", "").replace(/\/$/, "");
+  if (botao && menu) {
+    const alternar = (aberto) => {
+      menu.classList.toggle("active", aberto);
+      botao.setAttribute("aria-expanded", String(aberto));
+      botao.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+    };
 
-  const currentPath = normalize(window.location.pathname);
+    botao.addEventListener("click", () => alternar(!menu.classList.contains("active")));
+    menu.querySelectorAll("a").forEach(link =>
+      link.addEventListener("click", () => alternar(false))
+    );
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") alternar(false);
+    });
+  }
 
-  links.forEach(link => {
-    const linkPath = normalize(new URL(link.href).pathname);
+  // Números diferentes de zero na tabela de projetos ganham destaque (via CSS)
+  document.querySelectorAll(".tabela-projetos td").forEach(td => {
+    const valor = td.textContent.trim();
+    if (valor !== "" && valor !== "0") td.classList.add("tem-valor");
+  });
 
-    if (currentPath === linkPath) {
+  // Destaca o link da página atual (ignora links com âncora, como /#contato)
+  const normalizar = (caminho) =>
+    decodeURIComponent(caminho).replace(/index\.html$/, "").replace(/\/$/, "");
+  const atual = normalizar(location.pathname);
+
+  document.querySelectorAll(".nav-links a").forEach(link => {
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.hash) return;
+    const destino = normalizar(url.pathname);
+    const ativo = destino === ""
+      ? atual === ""
+      : atual === destino || atual.startsWith(destino + "/");
+    if (ativo) {
       link.classList.add("active");
+      link.setAttribute("aria-current", "page");
     }
   });
 });

@@ -14,7 +14,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-
 header img{background:#fff;padding:4px 8px;border-radius:2px}
 h1{margin:0;font-size:22px;font-weight:600}
 h1 small{font-weight:400;opacity:.7;margin-left:8px;font-size:18px}
-main{max-width:720px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 section{background:var(--papel);border-top:6px solid var(--azul);padding:14px 16px 16px}
 h2{margin:0 0 12px;font-size:18px}
 form,.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
@@ -29,6 +29,16 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}
 th,td{padding:6px 8px;border-bottom:1px solid var(--linha);text-align:left}
 th{font-size:13px;font-weight:500;color:var(--mut)}
 .off td{color:var(--mut)}
+.pw{position:relative;display:block}
+.pw input{width:100%;padding-right:48px}
+.olho{position:absolute;right:2px;top:2px;bottom:2px;min-height:0;width:42px;padding:0;border:0;background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.olho:hover{color:var(--aco)}.olho svg{width:22px;height:22px}
+.req{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mut);margin-top:3px}.req .ok{color:#1d7a3a;font-weight:600}
+dialog{border:0;border-top:6px solid var(--azul);padding:16px;max-width:420px;width:calc(100% - 32px);background:var(--papel);color:var(--aco)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.aud td{white-space:normal;vertical-align:top;font-size:14px}.aud tr.alerta td{background:#fbe4df}
+.det{max-width:460px;word-break:break-word;font-size:12px;color:var(--mut);white-space:pre-wrap!important}.det summary{cursor:pointer}
+.mut{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -42,7 +52,7 @@ th{font-size:13px;font-weight:500;color:var(--mut)}
     <h2>Entrar</h2>
     <form onsubmit="return entrar(event)">
       <label>Login<input id="lg" autocomplete="username" autocapitalize="none"></label>
-      <label>Senha<input id="sn" type="password" autocomplete="current-password"></label>
+      <label>Senha<span class="pw"><input id="sn" type="password" autocomplete="current-password"><button type="button" class="olho"></button></span></label>
       <button class="pri">Entrar</button>
     </form>
     <p class="msg" id="m1"></p>
@@ -51,7 +61,7 @@ th{font-size:13px;font-weight:500;color:var(--mut)}
   <section id="v-adm-login" hidden>
     <h2 id="t-adm">Administrador</h2>
     <form onsubmit="return admEntrar(event)">
-      <label>Senha de administrador<input id="as" type="password"></label>
+      <label>Senha de administrador<span class="pw"><input id="as" type="password" autocomplete="current-password"><button type="button" class="olho"></button></span><small class="req" id="rq-as" hidden></small></label>
       <button class="pri" id="b-adm">Entrar</button>
     </form>
     <p class="msg" id="m2"></p>
@@ -67,7 +77,7 @@ th{font-size:13px;font-weight:500;color:var(--mut)}
     <form onsubmit="return novo(event)">
       <label>Nome<input id="un"></label>
       <label>Login<input id="ul" autocapitalize="none"></label>
-      <label>Senha<input id="us" type="password"></label>
+      <label>Senha<span class="pw"><input id="us" type="password" autocomplete="new-password"><button type="button" class="olho"></button></span><small class="req" id="rq-us"></small></label>
       <div class="linha" style="flex:1 1 100%;gap:14px"><span class="mut" style="font-size:13px">Acessos:</span><label style="display:inline-flex;flex-direction:row;gap:4px;flex:none;color:var(--aco)"><input type="checkbox" class="na" value="cronoanalise" checked style="min-height:0;width:auto">Cronoanálise</label><label style="display:inline-flex;flex-direction:row;gap:4px;flex:none;color:var(--aco)"><input type="checkbox" class="na" value="ferramentaria" checked style="min-height:0;width:auto">Ferramentaria</label><label style="display:inline-flex;flex-direction:row;gap:4px;flex:none;color:var(--aco)"><input type="checkbox" class="na" value="relatorio"  style="min-height:0;width:auto">Relatório</label></div>
       <button class="pri">Cadastrar</button>
     </form>
@@ -77,7 +87,29 @@ th{font-size:13px;font-weight:500;color:var(--mut)}
       <button onclick="admSair()">Sair do modo administrador</button>
     </div>
   </section>
+  <section id="v-aud" hidden>
+    <h2>Registro de auditoria</h2>
+    <p class="mut" style="margin:0 0 10px">Quem entrou, alterou ou apagou o quê e quando, nos três sistemas. Senhas nunca são gravadas.</p>
+    <form onsubmit="return auditar(event)">
+      <label>Sistema<select id="au-s" style="font:inherit;min-height:42px;border:1px solid var(--linha);border-radius:3px;background:#fff;color:var(--aco)"><option value="">Todos</option><option value="cronoanalise">Cronoanálise</option><option value="ferramentaria">Ferramentaria</option><option value="relatorio">Relatório</option></select></label>
+      <label>Usuário<input id="au-u"></label>
+      <label>Procurar<input id="au-q" placeholder="ação ou detalhe"></label>
+      <label>De<input id="au-de" type="date"></label>
+      <label>Até<input id="au-ate" type="date"></label>
+      <button class="pri">Filtrar</button><button type="button" onclick="csv()">Baixar CSV</button>
+    </form>
+    <p class="msg" id="m4"></p>
+    <div class="scroll aud"><table id="at"></table></div>
+  </section>
 </main>
+<dialog id="dsn">
+  <form onsubmit="return salvaSenha(event)">
+    <h2 id="dsn-t">Nova senha</h2>
+    <label>Nova senha<span class="pw"><input id="dsn-i" type="password" autocomplete="new-password"><button type="button" class="olho"></button></span><small class="req" id="rq-dsn"></small></label>
+    <p class="msg" id="dsn-m"></p>
+    <div class="linha" style="margin-top:10px"><button class="pri">Salvar</button><button type="button" onclick="document.querySelector('#dsn').close()">Cancelar</button></div>
+  </form>
+</dialog>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,6 +119,68 @@ async function api(u,m='GET',b){
   return r.json();
 }
 let US=[];
+const ABERTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const FECHADO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.8 19.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 7 11 7a19.9 19.9 0 0 1-3.17 4.19"/><path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+/* olho: fechado = senha escondida; aberto = senha à mostra */
+document.querySelectorAll('.olho').forEach(b=>{
+  const i=b.previousElementSibling;
+  b.pinta=()=>{const v=i.type==='text';b.innerHTML=v?ABERTO:FECHADO;b.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');b.setAttribute('aria-pressed',String(v))};
+  b.onclick=()=>{i.type=i.type==='password'?'text':'password';b.pinta();i.focus()};
+  b.pinta();
+});
+/* regras de senha (o servidor confere de novo) */
+const regras=(s,login='')=>[['8 ou mais caracteres',s.length>=8],['uma letra',/[A-Za-zÀ-ÿ]/.test(s)],['um número',/\d/.test(s)],...(login.length>=3?[['sem o login',!s.toLowerCase().includes(login.toLowerCase())]]:[])];
+const mostraReq=(id,s,login)=>{$('#'+id).innerHTML=regras(s,login).map(([t,ok])=>`<span class="${ok?'ok':''}">${ok?'✓':'○'} ${t}</span>`).join('')};
+let ADM_NOVA=false;
+$('#us').addEventListener('input',()=>mostraReq('rq-us',$('#us').value,$('#ul').value.trim()));
+$('#ul').addEventListener('input',()=>mostraReq('rq-us',$('#us').value,$('#ul').value.trim()));
+$('#as').addEventListener('input',()=>{if(ADM_NOVA)mostraReq('rq-as',$('#as').value,'')});
+mostraReq('rq-us','','');
+/* janela para digitar a nova senha de um usuário ou do administrador */
+let DSN=null;
+function pedirSenha(titulo,login,fn){
+  DSN={fn,login};$('#dsn-t').textContent=titulo;const i=$('#dsn-i');i.value='';i.type='password';i.nextElementSibling.pinta();
+  $('#dsn-m').textContent='';mostraReq('rq-dsn','',login);$('#dsn').showModal();i.focus();
+}
+$('#dsn-i').addEventListener('input',e=>mostraReq('rq-dsn',e.target.value,DSN?DSN.login:''));
+async function salvaSenha(e){
+  e.preventDefault();
+  try{await DSN.fn($('#dsn-i').value);$('#dsn').close()}catch(x){$('#dsn-m').textContent=x.message}
+  return false;
+}
+/* auditoria */
+const NOMES={cronoanalise:'Cronoanálise',ferramentaria:'Ferramentaria',relatorio:'Relatório'};
+let AU=[];
+const fq=q=>{const[d,h]=String(q).split(' ');return d.split('-').reverse().join('/')+' '+(h||'')};
+const fv=v=>v===null||v===undefined?'—':typeof v==='object'?JSON.stringify(v):String(v);
+function humano(t){
+  try{
+    const o=JSON.parse(t);
+    if(!o||typeof o!=='object')return t;
+    const L=[],par=(r,x)=>{if(x==null)return;L.push(typeof x!=='object'?r+': '+x:r+': '+Object.entries(x).map(([k,v])=>k+' = '+fv(v)).join(', '))};
+    if(o.mudou)L.push(typeof o.mudou==='string'?o.mudou:'Mudou: '+Object.entries(o.mudou).map(([k,v])=>`${k}: ${fv(v.de)} → ${fv(v.para)}`).join('; '));
+    par('Dados',o.dados);par('Novo',o.novo);par('Antes',o.antes);
+    return L.join('\n')||t;
+  }catch(e){return t}
+}
+const det=t=>{t=humano(String(t||''));return t.length>140?`<details><summary>${esc(t.slice(0,100))}…</summary>${esc(t)}</details>`:esc(t)};
+async function auditar(e){
+  if(e)e.preventDefault();
+  const q=new URLSearchParams({sistema:$('#au-s').value,usuario:$('#au-u').value,q:$('#au-q').value,de:$('#au-de').value,ate:$('#au-ate').value});
+  try{
+    const r=await api('/api/admin/auditoria?'+q);AU=r.itens;
+    const fora=Object.entries(r.fontes).filter(([,v])=>!v).map(([k])=>NOMES[k]);
+    $('#m4').textContent=fora.length?'Não consegui ler o registro de: '+fora.join(', ')+' (sistema não encontrado ou ainda sem auditoria).':'';
+    $('#at').innerHTML=AU.length?'<tr><th>Quando</th><th>Sistema</th><th>Usuário</th><th>Ação</th><th>Detalhes</th><th>IP</th></tr>'+AU.map(a=>`<tr class="${/APAGOU|Falha|Bloqueio|sem permissão/.test(a.acao)?'alerta':''}"><td>${esc(fq(a.quando))}</td><td>${esc(NOMES[a.sistema]||a.sistema)}</td><td>${esc(a.usuario||'—')}${a.login&&a.login!==a.usuario?`<br><small class="mut">${esc(a.login)}</small>`:''}</td><td>${esc(a.acao)}</td><td class="det">${det(a.detalhe)}</td><td>${esc(a.ip)}</td></tr>`).join(''):'<tr><td>Nada registrado com esses filtros.</td></tr>';
+  }catch(x){if(x.status===401){location.reload();return}$('#m4').textContent=x.message}
+  return false;
+}
+function csv(){
+  const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const l=[['Quando','Sistema','Usuário','Login','Ação','Detalhes','IP'].map(c).join(';')].concat(AU.map(a=>[fq(a.quando),NOMES[a.sistema]||a.sistema,a.usuario,a.login,a.acao,humano(a.detalhe),a.ip].map(c).join(';')));
+  const u=URL.createObjectURL(new Blob(['﻿'+l.join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=u;a.download='auditoria_thermic.csv';a.click();URL.revokeObjectURL(u);
+}
 const SIS=[['cronoanalise','Cronoanálise'],['ferramentaria','Ferramentaria'],['relatorio','Relatório']];
 
 async function iniciar(){
@@ -97,7 +191,7 @@ async function iniciar(){
     if(location.search.includes('encerrado'))$('#m1').textContent='Seu login foi aberto em outro aparelho (ou foi desativado). Entre de novo para usar este.';
     return;
   }
-  if(!eu.admin_definida){$('#t-adm').textContent='Criar senha de administrador';$('#b-adm').textContent='Criar senha'}
+  if(!eu.admin_definida){ADM_NOVA=true;$('#t-adm').textContent='Criar senha de administrador';$('#b-adm').textContent='Criar senha';$('#rq-as').hidden=false;$('#as').autocomplete='new-password';mostraReq('rq-as','','')}
   if(eu.admin)mostrarAdm();else $('#v-adm-login').hidden=false;
 }
 
@@ -120,7 +214,7 @@ async function admEntrar(e){
 }
 
 async function mostrarAdm(){
-  $('#v-adm').hidden=false;$('#v-adm2').hidden=false;
+  $('#v-adm').hidden=false;$('#v-adm2').hidden=false;$('#v-aud').hidden=false;auditar();
   try{US=await api('/api/admin/usuarios')}catch(x){if(x.status===401){location.reload();return}throw x}
   $('#ut').innerHTML=US.length
     ?'<tr><th>Nome</th><th>Login</th><th>Situação</th><th>Acessos</th><th></th></tr>'+US.map(u=>`<tr class="${u.ativo?'':'off'}"><td>${esc(u.nome)}</td><td>${esc(u.login)}</td><td>${u.ativo?'Ativo':'Desativado'}</td><td>${SIS.map(([k,l])=>`<label style="display:inline-flex;flex-direction:row;gap:4px;margin-right:10px;color:var(--aco);flex:none"><input type="checkbox" style="min-height:0;width:auto" data-ac="${u.id}:${k}" ${u.acessos.includes(k)?'checked':''} onchange="acesso(${u.id})">${l}</label>`).join('')}</td><td><button onclick="senha(${u.id})">Nova senha</button> <button onclick="ativo(${u.id},${u.ativo?0:1})">${u.ativo?'Desativar':'Ativar'}</button></td></tr>`).join('')
@@ -131,7 +225,7 @@ async function novo(e){
   e.preventDefault();
   try{
     await api('/api/admin/usuarios','POST',{nome:$('#un').value,login:$('#ul').value,senha:$('#us').value,acessos:[...document.querySelectorAll('.na:checked')].map(x=>x.value)});
-    ['#un','#ul','#us'].forEach(s=>$(s).value='');$('#m3').textContent='';
+    ['#un','#ul','#us'].forEach(s=>$(s).value='');$('#m3').textContent='';mostraReq('rq-us','','');
     mostrarAdm();
   }catch(x){$('#m3').textContent=x.message}
   return false;
@@ -141,20 +235,17 @@ async function acesso(id){
   const l=[...document.querySelectorAll(`[data-ac^="${id}:"]:checked`)].map(x=>x.dataset.ac.split(':')[1]);
   try{await api('/api/admin/usuarios/'+id,'POST',{acessos:l})}catch(x){alert(x.message);mostrarAdm()}
 }
-async function senha(id){
-  const u=US.find(x=>x.id===id),s=prompt('Nova senha para '+u.nome+' (mínimo 4 caracteres):');
-  if(!s)return;
-  try{await api('/api/admin/usuarios/'+id,'POST',{senha:s});alert('Senha alterada.')}catch(x){alert(x.message)}
+function senha(id){
+  const u=US.find(x=>x.id===id);
+  pedirSenha('Nova senha para '+u.nome,u.login,async s=>{await api('/api/admin/usuarios/'+id,'POST',{senha:s});alert('Senha alterada.')});
 }
 
 async function ativo(id,v){
   try{await api('/api/admin/usuarios/'+id,'POST',{ativo:v});mostrarAdm()}catch(x){alert(x.message)}
 }
 
-async function trocarAdm(){
-  const s=prompt('Nova senha de administrador (mínimo 4 caracteres):');
-  if(!s)return;
-  try{await api('/api/admin/definir','POST',{senha:s});alert('Senha de administrador alterada.')}catch(x){alert(x.message)}
+function trocarAdm(){
+  pedirSenha('Nova senha de administrador','',async s=>{await api('/api/admin/definir','POST',{senha:s});alert('Senha de administrador alterada.')});
 }
 
 async function admSair(){await api('/api/admin/sair','POST');location.reload()}

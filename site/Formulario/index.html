@@ -1,69 +1,75 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fale comigo | Ícaro Viccario</title>
+    <meta name="description" content="Envie uma mensagem para Ícaro Viccario: dúvidas, oportunidades e colaborações.">
+    <meta name="keywords" content="Portfólio, Projetos, Trabalhos acadêmicos, Engenharia da Computação">
+    <meta name="author" content="Ícaro Viccario">
+    <link rel="canonical" href="https://portifolioicaro.com.br/Formulario/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Fale comigo | Ícaro Viccario">
+    <meta property="og:description" content="Envie uma mensagem para Ícaro Viccario: dúvidas, oportunidades e colaborações.">
+    <meta property="og:url" content="https://portifolioicaro.com.br/Formulario/">
+    <meta property="og:image" content="https://portifolioicaro.com.br/img/FotoIcaro.jpeg">
     <link rel="stylesheet" href="/CSS/styles.css">
+    <link rel="icon" href="/img/Logo.ico" type="image/x-icon">
     <script src="/JS/Nav.js" defer></script>
     <script src="/JS/formulario.js" defer></script>
-    <meta name=description content="Portfólio Ícaro Viccario - Armazenamento de projetos e trabalhos acadêmicos.">
-    <meta name="keywords" content="Portfólio, Projetos, Trabalhos acadêmicos, Faculdade">
-    <meta name="author" content="Ícaro Viccario">
-    <link rel="icon" href="/img/Logo.ico" type="image/x-icon">
-    <title>Portfólio Ícaro Viccario</title>
 </head>
+
 <body>
 
-    <div class="topo">
-  <h1>Portfólio Ícaro Viccario</h1>
-</div>
+        <header class="topo">
+            <h1>Portfólio Ícaro Viccario</h1>
+        </header>
 
-    <nav class="navbar">
-        <div class="nav-logo">
+        <nav class="navbar" aria-label="Navegação principal">
+            <div class="nav-logo">
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/"><span aria-hidden="true">HOM3</span><span class="sr-only">Home</span></a></li>
+                    <li><a href="https://www.linkedin.com/in/%C3%ADcaro-viccario/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">L1NK3DIN</span><span class="sr-only">LinkedIn</span></a></li>
+                    <li><a href="/Projetos/"><span aria-hidden="true">PROJETO5</span><span class="sr-only">Projetos</span></a></li>
+                    <li><a href="/Galeria/"><span aria-hidden="true">GAL3R1A</span><span class="sr-only">Galeria</span></a></li>
+                    <li><a href="/Formulario/"><span aria-hidden="true">FALE COM1GO</span><span class="sr-only">Fale comigo</span></a></li>
+                </ul>
+            </div>
+        </nav>
 
-            <button class="nav-toggle" onclick="toggleMenu()">☰</button>
+        <main>
+        <h2>FALE COMIGO</h2>
 
-            
-            <ul class="nav-links" id="navLinks">
-                <li><a href="/">HOM3</a></li>
-                <li><a href="https://www.linkedin.com/in/ícaro-viccario/" target="_blank">L1NK3DIN</a></li>
-                <li><a href="/Projetos/">PROJETO5</a></li>
-                <li><a href="/Galeria/">GAL3R1A</a></li>
-                <li><a href="/Formulario/">FALE COM1GO</a></li>
-            </ul>
+        <p id="formStatus" class="form-erro" role="alert" hidden></p>
 
-        </div>
-    </nav>
- 
-    <h2>FALE COMIGO</h2>
+        <form method="post" action="https://formsubmit.co/ajax/receberportifolio@gmail.com" data-form>
 
-    <form 
-      method="post" 
-      action="https://formsubmit.co/ajax/receberportifolio@gmail.com"
-      data-form
-    >
+            <input type="hidden" name="_subject" value="Nova mensagem do portfólio">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_captcha" value="false">
+            <!-- Campo isca contra robôs: humanos não veem nem preenchem -->
+            <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 
-        <!-- Campos do formulário -->
-        <label for="Nome">Nome</label>
-        <input id="Nome" name="Nome" type="text" autocomplete="off" placeholder="Digite seu nome" required><br><br>
+            <label for="Nome">Nome</label>
+            <input id="Nome" name="Nome" type="text" autocomplete="name" placeholder="Digite seu nome" required>
 
-        <!-- Campo de email -->
-        <label for="Email">E-mail</label>
-        <input id="Email" name="Email" type="email" autocomplete="off" placeholder="Digite seu email" required><br><br>
+            <label for="Email">E-mail</label>
+            <input id="Email" name="Email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required>
 
-        <!-- Campo de mensagem -->
-        <label for="Mensagem">Mensagem</label>
-        <textarea id="Mensagem" name="Mensagem" rows="3" cols="50" placeholder="Digite sua mensagem"></textarea><br><br>
+            <label for="Mensagem">Mensagem</label>
+            <textarea id="Mensagem" name="Mensagem" rows="4" cols="50" placeholder="Digite sua mensagem" required></textarea>
 
-        <!-- Botão de envio -->
-        <button type="submit" data-button>Enviar</button>
+            <button type="submit" data-button>Enviar</button>
 
-    </form>
-    <span class="direitos">
-        &copy; 2026 Ícaro Viccario - Todos os direitos reservados.
-    </span>
+        </form>
+        </main>
 
-    <br>
+        <footer>
+            <span class="direitos">&copy; 2026 Ícaro Viccario - Todos os direitos reservados.</span>
+            <span class="direitos">Desenvolvido por Ícaro Viccario.</span>
+        </footer>
 
 </body>
 </html>

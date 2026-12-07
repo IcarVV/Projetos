@@ -16,6 +16,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from openpyxl import Workbook
 from openpyxl.styles import Font
 
+from auditoria import Auditoria, achar_banco, consultar
+
 HORA_LIMPEZA = "23:55"  # todo dia, nesse horário: backup do banco e limpeza (nenhum registro é apagado)
 DIAS_BACKUP = 60  # backups mais antigos que isso são apagados
 ALERTA_MIN = 15  # pausa aberta há mais minutos que isso fica em vermelho
@@ -168,6 +170,33 @@ def sis_ok(lista):
     return sorted({s for s in (lista or []) if s in SISTEMAS})
 
 
+# ---------- política de senha ----------
+COMUNS = {"12345678", "123456789", "1234567890", "senha123", "senha1234", "password1", "abc12345", "qwerty123", "thermic123",
+          "thermic1234", "thermic2026", "senha@123", "mudar123", "admin123", "admin1234", "abcd1234", "a1234567", "q1w2e3r4"}
+
+
+def senha_fraca(senha, login="", nome=""):
+    """Devolve o motivo (texto) se a senha for fraca, ou None se estiver boa."""
+    s = senha or ""
+    if len(s) < 8:
+        return "A senha deve ter pelo menos 8 caracteres."
+    if len(s) > 128:
+        return "A senha pode ter no máximo 128 caracteres."
+    if not any(ch.isalpha() for ch in s) or not any(ch.isdigit() for ch in s):
+        return "A senha deve ter pelo menos uma letra e um número."
+    b = s.lower()
+    if len(set(b)) < 4:
+        return "Senha muito repetitiva. Misture mais caracteres."
+    if b in COMUNS or b in ("thermic", "senha", "password"):
+        return "Essa senha é muito comum. Escolha outra."
+    if login and len(login) >= 3 and login.lower() in b:
+        return "A senha não pode conter o login."
+    for parte in (nome or "").lower().split():
+        if len(parte) >= 4 and parte in b:
+            return "A senha não pode conter o nome do usuário."
+    return None
+
+
 # ---------- usuários (login e senha) e senha de administrador ----------
 def cfg_get(k):
     with db() as c:
@@ -194,7 +223,7 @@ def usuario_atual():
     if not uid or not tok:
         return None
     with db() as c:  # a sessão só vale se for a mais recente desse login
-        return c.execute("SELECT u.id, u.nome FROM usuarios u WHERE u.id=? AND u.ativo=1 AND u.sessao=? "
+        return c.execute("SELECT u.id, u.nome, u.login FROM usuarios u WHERE u.id=? AND u.ativo=1 AND u.sessao=? "
                          "AND EXISTS(SELECT 1 FROM acessos a WHERE a.usuario_id=u.id AND a.sistema='cronoanalise')", (uid, tok)).fetchone()
 
 
@@ -206,10 +235,17 @@ def bloqueado():
     return FALHAS.get(request.remote_addr, (0, 0))[1] > time.time()
 
 
-def falha():
+AUD = Auditoria("cronoanalise", db)  # registro de auditoria (tabela "auditoria" deste banco)
+ADMIN = {"nome": "Administrador", "login": "modo administrador"}
+
+
+def falha(acao, detalhe="", usuario=None):
     ip = request.remote_addr
     n = FALHAS.get(ip, (0, 0))[0] + 1
     FALHAS[ip] = (0, time.time() + 60) if n >= 5 else (n, 0)
+    AUD.registrar(acao, detalhe, usuario=usuario)
+    if n >= 5:
+        AUD.registrar("Bloqueio de 1 minuto: 5 falhas seguidas de login", f"ip {ip}", usuario=usuario)
 
 
 @app.before_request
@@ -242,19 +278,23 @@ def api_login():
     with db() as c:
         u = c.execute("SELECT * FROM usuarios WHERE login=? AND ativo=1", ((j.get("login") or "").strip().lower(),)).fetchone()
     if not u or not check_password_hash(u["senha"], j.get("senha") or ""):
-        falha()
+        falha("Falha de login", f"login digitado: {str(j.get('login') or '')[:40]}" + ("" if u else " (não existe ou desativado)"),
+              usuario={"nome": u["nome"], "login": u["login"]} if u else None)
         return "Login ou senha incorretos.", 401
     FALHAS.pop(request.remote_addr, None)
     with db() as c:
         if not c.execute("SELECT 1 FROM acessos WHERE usuario_id=? AND sistema='cronoanalise'", (u["id"],)).fetchone():
+            AUD.registrar("Login sem permissão neste sistema", usuario=u)
             return "Você não tem acesso a este sistema.", 403
     tok = secrets.token_hex(16)
+    outra = bool(u["sessao"])
     with db() as c:  # este aparelho vira o único com sessão ativa; o anterior é desconectado
         c.execute("UPDATE usuarios SET sessao=? WHERE id=?", (tok, u["id"]))
     session.clear()
     session.permanent = True
     session["uid"] = u["id"]
     session["tok"] = tok
+    AUD.registrar("Entrou no sistema", "derrubou o login que estava aberto em outro aparelho" if outra else "", usuario=u)
     return jsonify(ok=True)
 
 
@@ -264,6 +304,7 @@ def api_logout():
     if u:
         with db() as c:
             c.execute("UPDATE usuarios SET sessao=NULL WHERE id=?", (u["id"],))
+        AUD.registrar("Saiu do sistema", usuario=u)
     session.pop("uid", None)
     session.pop("tok", None)
     return jsonify(ok=True)
@@ -275,16 +316,19 @@ def admin_entrar():
         return "Muitas tentativas. Aguarde 1 minuto.", 429
     h = cfg_get("admin")
     if not h or not check_password_hash(h, request.get_json().get("senha") or ""):
-        falha()
+        falha("Falha na senha de administrador", usuario=ADMIN)
         return "Senha de administrador incorreta.", 401
     FALHAS.pop(request.remote_addr, None)
     session.permanent = True
     session["admin_ate"] = time.time() + 1800
+    AUD.registrar("Entrou no modo administrador", usuario=ADMIN)
     return jsonify(ok=True)
 
 
 @app.post("/api/admin/sair")
 def admin_sair():
+    if admin_ativo():
+        AUD.registrar("Saiu do modo administrador", usuario=ADMIN)
     session.pop("admin_ate", None)
     return jsonify(ok=True)
 
@@ -297,9 +341,12 @@ def admin_definir():
     if cfg_get("admin") and not admin_ativo():
         return "Entre como administrador primeiro.", 401
     nova = request.get_json().get("senha") or ""
-    if len(nova) < 4:
-        return "A senha deve ter pelo menos 4 caracteres.", 400
+    erro = senha_fraca(nova)
+    if erro:
+        return erro, 400
+    primeira = not cfg_get("admin")
     cfg_set("admin", generate_password_hash(nova))
+    AUD.registrar("Criou a senha de administrador" if primeira else "Trocou a senha de administrador", usuario=ADMIN)
     session.permanent = True
     session["admin_ate"] = time.time() + 1800
     return jsonify(ok=True)
@@ -324,8 +371,9 @@ def admin_novo():
     nome, login, senha = (j.get("nome") or "").strip(), (j.get("login") or "").strip().lower(), j.get("senha") or ""
     if not nome or len(login) < 3 or " " in login:
         return "Informe o nome e um login de pelo menos 3 letras, sem espaços.", 400
-    if len(senha) < 4:
-        return "A senha deve ter pelo menos 4 caracteres.", 400
+    erro = senha_fraca(senha, login, nome)
+    if erro:
+        return erro, 400
     with db() as c:
         if c.execute("SELECT 1 FROM usuarios WHERE login=?", (login,)).fetchone():
             return "Esse login já existe.", 400
@@ -340,8 +388,12 @@ def admin_edita(i):
         return "Entre como administrador.", 401
     j = request.get_json()
     senha = j.get("senha") or ""
-    if senha and len(senha) < 4:
-        return "A senha deve ter pelo menos 4 caracteres.", 400
+    if senha:
+        with db() as c:
+            alvo = c.execute("SELECT nome, login FROM usuarios WHERE id=?", (i,)).fetchone()
+        erro = senha_fraca(senha, alvo["login"] if alvo else "", alvo["nome"] if alvo else "")
+        if erro:
+            return erro, 400
     with db() as c:
         if "ativo" in j:  # desativar não apaga nada: o histórico continua
             c.execute("UPDATE usuarios SET ativo=? WHERE id=?", (1 if j["ativo"] else 0, i))
@@ -558,9 +610,84 @@ def set_maquina(i):
     return jsonify(ok=True)
 
 
+_TAB = {"turno": "turnos", "pausa": "pausas", "op": "ops", "maquina": "maquinas"}
+
+
+def aud_antes(req):
+    """Estado ANTES da alteração, para o registro mostrar o que foi mudado ou apagado."""
+    p = req.path.split("/")  # ['', 'api', 'turno', '5']
+    i = (req.view_args or {}).get("i")
+    with db() as c:
+        if len(p) >= 5 and p[2] == "admin" and p[3] == "usuarios" and i:
+            u = c.execute("SELECT id, nome, login, ativo FROM usuarios WHERE id=?", (i,)).fetchone()
+            if not u:
+                return None
+            d = dict(u)
+            d["acessos"] = [r["sistema"] for r in c.execute("SELECT sistema FROM acessos WHERE usuario_id=?", (i,))]
+            return d
+        if len(p) < 3 or p[2] not in _TAB:
+            return None
+        tab = _TAB[p[2]]
+        if i:
+            r = c.execute(f"SELECT * FROM {tab} WHERE id=?", (i,)).fetchone()
+            d = dict(r) if r else None
+            if d and tab == "turnos" and req.method == "DELETE":  # apagar o turno leva junto pausas, OPs e máquinas
+                for t in ("pausas", "ops", "maquinas"):
+                    d[t] = [dict(x) for x in c.execute(f"SELECT * FROM {t} WHERE turno_id=?", (i,))]
+            elif d and "turno_id" in d:
+                t = c.execute("SELECT nome, data FROM turnos WHERE id=?", (d["turno_id"],)).fetchone()
+                if t:
+                    d["operador"], d["dia"] = t["nome"], t["data"]
+            return d
+        j = req.get_json(silent=True) or {}
+        if "turno_id" in j:  # criação: mostra de quem é o turno
+            t = c.execute("SELECT nome, data FROM turnos WHERE id=?", (j.get("turno_id"),)).fetchone()
+            return {"operador": t["nome"], "dia": t["data"]} if t else None
+    return None
+
+
+ROTULOS = {("POST", "/api/turno"): "Registrou a entrada de um operador",
+           ("POST", "/api/turno/<int:i>"): "Alterou um horário do turno",
+           ("DELETE", "/api/turno/<int:i>"): "APAGOU um turno (com pausas, OPs e máquinas)",
+           ("POST", "/api/pausa"): "Abriu uma pausa", ("POST", "/api/pausa/<int:i>"): "Alterou uma pausa",
+           ("DELETE", "/api/pausa/<int:i>"): "APAGOU uma pausa",
+           ("POST", "/api/op"): "Anexou uma OP ao operador", ("POST", "/api/op/<int:i>"): "Alterou horário de uma OP",
+           ("DELETE", "/api/op/<int:i>"): "APAGOU uma OP",
+           ("POST", "/api/maquina"): "Trocou a máquina do operador", ("POST", "/api/maquina/<int:i>"): "Alterou horário de uma máquina",
+           ("POST", "/api/admin/usuarios"): "Cadastrou um usuário", ("POST", "/api/admin/usuarios/<int:i>"): "Alterou um usuário"}
+
+
+def aud_quem():
+    return ADMIN if request.path.startswith("/api/admin/") else usuario_atual()
+
+
+AUD.instalar(app, aud_quem, snapshot=aud_antes,
+             rotulo=lambda req, antes, corpo: ROTULOS.get((req.method, req.url_rule.rule if req.url_rule else "")),
+             ignorar=("/api/login", "/api/logout", "/api/admin/entrar", "/api/admin/sair", "/api/admin/definir"))
+
+
+@app.get("/api/admin/auditoria")
+def admin_auditoria():
+    """Registro dos 3 sistemas juntos (só no modo administrador). Os bancos dos outros são lidos sem poder gravar."""
+    if not admin_ativo():
+        return "Entre como administrador.", 401
+    a = request.args
+    try:
+        lim = max(1, min(int(a.get("limite") or 300), 2000))
+    except ValueError:
+        lim = 300
+    fontes = [("cronoanalise", db, None),
+              ("ferramentaria", None, achar_banco(PASTA, "ferramentaria.db", "caminho_ferramentaria.txt")),
+              ("relatorio", None, achar_banco(PASTA, "relatorio.db", "caminho_relatorio.txt"))]
+    itens, lidas = consultar(fontes, sistema=a.get("sistema") or "", usuario=(a.get("usuario") or "").strip(),
+                             q=(a.get("q") or "").strip(), de=a.get("de") or "", ate=a.get("ate") or "", limite=lim)
+    return jsonify(itens=itens, fontes=lidas)
+
+
 @app.get("/exportar")
 def exportar():
     data = dia_ok(request.args.get("data"))
+    AUD.registrar("Baixou o Excel do dia", f"dia {data}", usuario=usuario_atual())
     ts, ps = dados(data)
     d = lambda s: s / 86400
     wb = Workbook()

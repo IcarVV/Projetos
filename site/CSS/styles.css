@@ -1,3 +1,10 @@
+/* ---------- Cores do tema (altere aqui) ---------- */
+:root {
+  --vermelho: #b30000;
+  --vermelho-claro: #ff1a1a;
+  --texto: #aaac9f;
+}
+
 /* =========================================================
    RESET E BASE
 ========================================================= */
@@ -9,25 +16,21 @@
 
 html {
   scroll-behavior: smooth;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
 }
 
 body {
   font-family: 'Times New Roman', serif;
   background: radial-gradient(circle at center, #1a1a1a 0%, #000 70%);
-  color: #aaac9f;
+  color: var(--texto);
   line-height: 1.6;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
-  overflow-y: auto; 
+  overflow-x: clip;
 }
 
 p {
   font-size: 18px;
-  color: #aaac9f;
+  color: var(--texto);
 }
 
 h1, h2 {
@@ -48,7 +51,7 @@ hr {
 }
 
 ::selection {
-  background: #aaac9f;
+  background: var(--texto);
   color: #000;
 }
 
@@ -152,15 +155,8 @@ h1, h2, h3 {
 }
 
 /* =========================================================
-   IFRAME / VÍDEOS
+   VÍDEOS / CURRÍCULO
 ========================================================= */
-iframe {
-  width: 100%;
-  margin-top: 60px;
-  border-top: 1px solid #222;
-  border-bottom: 1px solid #222;
-}
-
 .video-container {
   padding: 20px;
   text-align: center;
@@ -185,13 +181,53 @@ iframe {
 }
 
 .foto-curriculo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
   border-radius: 4px;
-  filter: blur(3px);
+  transition: 0.3s;
 }
 
-.foto-curriculo img:hover {
-  transition: 0.3s;
-  filter: blur(0); 
+/* Desfoque só em telas com mouse; no celular o currículo já aparece nítido */
+@media (hover: hover) {
+  .foto-curriculo img {
+    filter: blur(3px);
+  }
+
+  a:hover .foto-curriculo img,
+  a:focus-visible .foto-curriculo img {
+    filter: blur(0);
+  }
+}
+
+.dica-curriculo {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-align: center;
+  color: #777;
+}
+
+.secao-curriculo,
+.contato {
+  scroll-margin-top: 20px;
+}
+
+.lista-formacao h3 {
+  margin-top: 22px;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-align: left;
+}
+
+.lista-formacao h3:first-child {
+  margin-top: 0;
+}
+
+.lista-formacao ul {
+  margin: 8px 0 0;
+  max-width: none;
 }
 
 /* =========================================================
@@ -220,7 +256,7 @@ form textarea {
   margin-bottom: 25px;
   background-color: #000;
   border: 1px solid #333;
-  color: #aaac9f;
+  color: var(--texto);
   font-size: 16px;
 }
 
@@ -229,7 +265,7 @@ form textarea {
   resize: vertical;
 }
 
-form button::placeholder,
+form input::placeholder,
 form textarea::placeholder {
   color: #777;
 }
@@ -241,15 +277,15 @@ form button:focus,
 form textarea:hover,
 form textarea:focus {
   outline: none;
-  border-color: #b30000;
+  border-color: var(--vermelho);
   transition: 0.3s;
 }
 
 form button[type="submit"] {
   padding: 14px;
   background-color: transparent;
-  border: 1px solid #b30000;
-  color: #aaac9f;
+  border: 1px solid var(--vermelho);
+  color: var(--texto);
   font-size: 16px;
   letter-spacing: 2px;
   cursor: pointer;
@@ -257,7 +293,7 @@ form button[type="submit"] {
 }
 
 form button[type="submit"]:hover {
-  background-color: #b30000;
+  background-color: var(--vermelho);
 }
 
 form button[type="submit"]:disabled {
@@ -269,7 +305,7 @@ form button[type="submit"]:disabled {
 .success {
   background: linear-gradient(to bottom, #0f0f0f, #000);
   border: 2px solid #73ac57;
-  color: #aaac9f;
+  color: var(--texto);
   padding: 15px;
   border-radius: 4px;
   height: 200px;
@@ -286,7 +322,7 @@ form button[type="submit"]:disabled {
 }
 
 .voltar a {
-  color: #aaac9f;
+  color: var(--texto);
   text-decoration: none;
   font-size: 14px;
   letter-spacing: 1px;
@@ -302,7 +338,7 @@ form button[type="submit"]:disabled {
 .error {
   background: linear-gradient(to bottom, #0f0f0f, #000);
   border: 2px solid #dc3545;
-  color: #aaac9f;
+  color: var(--texto);
   padding: 15px;
   border-radius: 4px;
   height: 200px;
@@ -340,12 +376,12 @@ form button[type="submit"]:disabled {
 }
 
 .bloco-projeto:active {
-  border-left-color: #ff1a1a;
+  border-left-color: var(--vermelho-claro);
   background: #000;
 }
 
 .nav-links li a:active {
-  color: #b30000;
+  color: var(--vermelho);
 }
 
 /* =========================================================
@@ -361,7 +397,7 @@ ul {
 .lista-mensagem {
   background: linear-gradient(to bottom, #0f0f0f, #000);
   border: 1px solid #222;
-  border-left: 4px solid #b30000;
+  border-left: 4px solid var(--vermelho);
   padding: 25px 30px;
   margin-bottom: 25px;
   border-radius: 6px;
@@ -371,7 +407,7 @@ ul {
 }
 
 .lista-mensagem:hover {
-  border-left-color: #ff1a1a;
+  border-left-color: var(--vermelho-claro);
   transform: translateY(-2px);
 }
 
@@ -403,7 +439,8 @@ ul {
   text-align: center;
 }
 
-.contato h1 {
+.contato h1,
+.contato h2 {
   font-size: 32px;
   letter-spacing: 6px;
   margin-bottom: 25px;
@@ -430,12 +467,12 @@ ul {
 
 .contato-lista .icone {
   font-size: 20px;
-  color: #b30000;
+  color: var(--vermelho);
   width: 30px;
 }
 
 .contato-lista a {
-  color: #aaac9f;
+  color: var(--texto);
   text-decoration: none;
   position: relative;
   transition: 0.3s;
@@ -448,7 +485,7 @@ ul {
   bottom: -6px;
   width: 0;
   height: 1px;
-  background-color: #b30000;
+  background-color: var(--vermelho);
   transition: 0.3s;
 }
 
@@ -470,8 +507,9 @@ body::before {
   inset: 0;
   z-index: 999;
   pointer-events: none;
-  opacity: 0.08;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.06;
+  background-image: url("/img/grao.png");
+  background-size: 160px 160px;
 }
 
 .grade-projetos {
@@ -490,15 +528,15 @@ body::before {
   padding: 20px;
   background: linear-gradient(to bottom, #0f0f0f, #000);
   border: 1px solid #222;
-  border-left: 4px solid #b30000;
-  color: #aaac9f;
+  border-left: 4px solid var(--vermelho);
+  color: var(--texto);
   text-decoration: none;
   transition: 0.3s;
 }
 
 .bloco-projeto:hover,
 .bloco-projeto:focus-visible {
-  border-left-color: #ff1a1a;
+  border-left-color: var(--vermelho-claro);
   background: #000;
   transform: translateY(-3px);
   outline: none;
@@ -549,7 +587,7 @@ body::before {
   font-family: Arial, sans-serif;
   font-size: 12px;
   letter-spacing: 2px;
-  color: #b30000;
+  color: var(--vermelho);
 }
 
 .bloco-projeto p {
@@ -560,7 +598,7 @@ body::before {
   align-self: flex-start;
   margin-top: auto;
   padding: 10px 18px;
-  border: 1px solid #b30000;
+  border: 1px solid var(--vermelho);
   letter-spacing: 2px;
   font-size: 15px;
   transition: 0.3s;
@@ -568,12 +606,12 @@ body::before {
 
 .bloco-botao::after {
   content: " ↘";
-  color: #b30000;
+  color: var(--vermelho);
   transition: 0.3s;
 }
 
 .bloco-projeto:hover .bloco-botao {
-  background: #b30000;
+  background: var(--vermelho);
   color: #fff;
 }
 
@@ -611,20 +649,20 @@ body::before {
 
 .projeto-voltar {
   display: inline-block;
-  color: #aaac9f;
+  color: var(--texto);
   text-decoration: none;
   letter-spacing: 2px;
   font-size: 15px;
 }
 
 .projeto-voltar:hover {
-  color: #b30000;
+  color: var(--vermelho);
 }
 
 .aviso-demo {
   margin-top: 25px;
   padding: 12px 16px;
-  border: 1px dashed #b30000;
+  border: 1px dashed var(--vermelho);
   font-size: 14px;
   color: #777;
 }
@@ -647,7 +685,7 @@ body::before {
   content: counter(faixa, decimal-leading-zero);
   display: inline-block;
   width: 40px;
-  color: #b30000;
+  color: var(--vermelho);
   font-family: Arial, sans-serif;
   font-size: 14px;
 }
@@ -701,7 +739,7 @@ body::before {
 
 .etiqueta {
   padding: 8px 14px;
-  border: 1px solid #b30000;
+  border: 1px solid var(--vermelho);
   font-size: 13px;
   letter-spacing: 2px;
   white-space: nowrap;
@@ -778,7 +816,7 @@ body::before {
   border-bottom: 1px solid #222;
   font-size: 16px;
   padding: 18px;
-  color: #aaac9f;
+  color: var(--texto);
   font-weight: 600;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -787,7 +825,7 @@ body::before {
 .tabela-projetos td {
   padding: 20px;
   font-size: 18px;
-  color: #aaac9f;
+  color: var(--texto);
   border-top: 1px solid #222;
   text-align: center;
   border-top: none;
@@ -818,7 +856,7 @@ table {
 }
 
 .voltarHome a {
-  color: #aaac9f;
+  color: var(--texto);
   text-decoration: none;
   font-size: 16px;
   letter-spacing: 2px;
@@ -876,7 +914,7 @@ table {
 
 .nav-links li a {
   position: relative;
-  color: #aaac9f;
+  color: var(--texto);
   text-decoration: none;
   font-family: 'BodoniXT', 'Times New Roman', serif;
   font-size: 18px;
@@ -887,12 +925,12 @@ table {
 }
 
 .nav-links li a:hover {
-  color: #b30000;
+  color: var(--vermelho);
 }
 
 .nav-links li a::after {
   content: "↘";
-  color: #b30000;
+  color: var(--vermelho);
   position: absolute;
   right: -22px;
   opacity: 1;
@@ -907,11 +945,11 @@ table {
 .nav-links li:not(:last-child)::after {
   content: "|";
   margin-left: 30px;
-  color: #aaac9f;
+  color: var(--texto);
 }
 
 .nav-links a.active {
-  color: #b30000;
+  color: var(--vermelho);
 }
 
 .galeria {
@@ -994,8 +1032,8 @@ table {
 
 .arte-baixar {
   padding: 8px 14px;
-  border: 1px solid #b30000;
-  color: #aaac9f;
+  border: 1px solid var(--vermelho);
+  color: var(--texto);
   text-decoration: none;
   font-size: 14px;
   letter-spacing: 2px;
@@ -1004,13 +1042,13 @@ table {
 
 .arte-baixar::after {
   content: " ↘";
-  color: #b30000;
+  color: var(--vermelho);
   transition: 0.3s;
 }
 
 .arte-baixar:hover,
 .arte-baixar:focus-visible {
-  background: #b30000;
+  background: var(--vermelho);
   color: #fff;
   outline: none;
 }
@@ -1018,6 +1056,19 @@ table {
 .arte-baixar:hover::after,
 .arte-baixar:focus-visible::after {
   color: #fff;
+}
+
+/* Em telas de toque não existe hover: legenda e botão ficam sempre visíveis */
+@media (hover: none) {
+  .arte-legenda { opacity: 1; }
+}
+
+.galeria-nota {
+  max-width: 800px;
+  margin: 10px auto 0;
+  text-align: center;
+  font-size: 15px;
+  color: #777;
 }
 
 /* ---------- TELAS MENORES ---------- */
@@ -1065,14 +1116,6 @@ table {
     text-align: center;
   }
 
-  iframe {
-    width: 100%;
-    max-width: 100%;
-    min-height: 400px;
-    border: none;
-    margin-top: 60px;
-    display: block;
-  }
 
 
   form {
@@ -1114,7 +1157,7 @@ table {
     font-size: 26px;
     background: none;
     border: none;
-    color: #aaac9f;
+    color: var(--texto);
     cursor: pointer;
     z-index: 1001;
   }
@@ -1215,4 +1258,45 @@ table {
   .nav-links {
     padding-right: 40px;
   }
+}
+
+/* =========================================================
+   UTILITÁRIOS
+========================================================= */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabela-projetos td.tem-valor {
+  color: var(--vermelho);
+  font-weight: bold;
+}
+
+.form-erro {
+  max-width: 600px;
+  margin: 20px auto 0;
+  padding: 12px 16px;
+  border: 1px solid #dc3545;
+  color: var(--texto);
+  text-align: center;
+}
+
+.form-erro[hidden] {
+  display: none;
+}
+
+.nav-toggle:focus-visible,
+.nav-links a:focus-visible,
+.contato-lista a:focus-visible,
+.foto-curriculo:focus-visible {
+  outline: 2px solid var(--vermelho-claro);
+  outline-offset: 3px;
 }

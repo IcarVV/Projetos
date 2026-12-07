@@ -10,7 +10,6 @@ INTEGRAÇÃO: para puxar OP e recurso, o programa LÊ (somente leitura) o cronoa
 Se ele não estiver em C:\\Cronoanalise, escreva o caminho completo dele numa linha do arquivo
 caminho_cronoanalise.txt, na mesma pasta deste programa. Nada é gravado no banco da cronoanálise.
 """
-import glob
 import logging
 import os
 import socket
@@ -23,7 +22,8 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from auth import ativar
+from auditoria import Auditoria
+from auth import achar_banco, ativar
 
 PORTA = 5001
 MOTIVOS = ("Afiação", "Quebra", "Outro")
@@ -73,29 +73,27 @@ with db() as c:
         colaborador TEXT, op TEXT, recurso TEXT, ferramenta TEXT, qtd INTEGER, motivo TEXT, motivo_outro TEXT)""")
 
 
-ativar(app, "ferramentaria", "Ferramentaria", "thermic_ferr", PASTA, db)  # login e permissão vêm da cronoanálise
+AUD = Auditoria("ferramentaria", db)  # registro de auditoria (tabela "auditoria" deste banco)
+atual = ativar(app, "ferramentaria", "Ferramentaria", "thermic_ferr", PASTA, db, audit=AUD.registrar)  # login e permissão vêm da cronoanálise
+
+
+def aud_antes(req):
+    i = (req.view_args or {}).get("i")
+    if not i:
+        return None
+    with db() as c:
+        r = c.execute("SELECT * FROM saidas WHERE id=?", (i,)).fetchone()
+    return dict(r) if r else None
+
+
+AUD.instalar(app, atual, snapshot=aud_antes, ignorar=("/api/login", "/api/logout"),
+             rotulo=lambda req, antes, corpo: {"POST": "Registrou saída de ferramenta", "DELETE": "APAGOU saída de ferramenta"}.get(req.method))
 
 
 # ---------- leitura (somente leitura) do sistema de cronoanálise ----------
-_CACHE = {"t": 0, "p": ""}
-
-
 def caminho_crono():
-    arq = os.path.join(PASTA, "caminho_cronoanalise.txt")
-    if os.path.exists(arq):
-        t = open(arq, encoding="utf-8").read().strip().strip('"')
-        if t:
-            return t
-    agr = time.time()  # evita varrer as pastas a cada pedido: confere de 30 em 30 segundos
-    if _CACHE["t"] and agr - _CACHE["t"] < 30:
-        return _CACHE["p"]
-    achados = []  # procura o cronoanalise.db em qualquer subpasta ao redor, em qualquer versão (C.A. Thermic V1.4...)
-    for raiz in (os.path.dirname(PASTA), os.path.dirname(os.path.dirname(PASTA))):
-        achados += glob.glob(os.path.join(glob.escape(raiz), "**", "cronoanalise.db"), recursive=True)
-    achados.append(r"C:\Cronoanalise\cronoanalise.db")
-    achados = [p for p in achados if os.path.exists(p)]
-    _CACHE.update(t=agr, p=max(achados, key=os.path.getmtime) if achados else r"C:\Cronoanalise\cronoanalise.db")
-    return _CACHE["p"]  # vale o banco mexido mais recentemente (a versão em uso)
+    """Caminho do cronoanalise.db: o escrito em caminho_cronoanalise.txt ou o achado nas pastas ao redor."""
+    return achar_banco(PASTA, "cronoanalise.db", "caminho_cronoanalise.txt") or r"C:\Cronoanalise\cronoanalise.db"
 
 
 def abrir_crono():
