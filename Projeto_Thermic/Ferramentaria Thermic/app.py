@@ -23,6 +23,8 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
+from auth import ativar
+
 PORTA = 5001
 MOTIVOS = ("Afiação", "Quebra", "Outro")
 PASTA = (os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
@@ -69,6 +71,9 @@ def db():
 with db() as c:
     c.execute("""CREATE TABLE IF NOT EXISTS saidas(id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT, hora TEXT,
         colaborador TEXT, op TEXT, recurso TEXT, ferramenta TEXT, qtd INTEGER, motivo TEXT, motivo_outro TEXT)""")
+
+
+ativar(app, "ferramentaria", "Ferramentaria", "thermic_ferr", PASTA, db)  # login e permissão vêm da cronoanálise
 
 
 # ---------- leitura (somente leitura) do sistema de cronoanálise ----------

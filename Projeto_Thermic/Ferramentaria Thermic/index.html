@@ -47,7 +47,7 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--linha);text-align:left}th{fo
 <header>
   <img src="/logo" alt="Logo Thermic" height="48">
   <h1>Thermic<small>Ferramentaria</small></h1>
-  <div class="bar"><span id="rel"></span><input type="date" id="dia" aria-label="Dia"></div>
+  <div class="bar"><span id="rel"></span><input type="date" id="dia" aria-label="Dia"><span id="usr"></span><button onclick="sair()">Sair</button></div>
 </header>
 <main>
   <section>
@@ -83,6 +83,7 @@ const dia=()=>$('#dia').value;
 let D,CK,SIG='';
 async function api(u,m='GET',b){
   const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)});
+  if(r.status===401){location='/login?encerrado=1';throw 0}
   if(!r.ok){alert(await r.text());throw 0}
   return r.json();
 }
@@ -130,6 +131,8 @@ async function salvar(){
   load();
 }
 const apaga=async id=>{if(confirm('Apagar esta saída?')){await api('/api/saida/'+id,'DELETE');load()}};
+const sair=async()=>{await api('/api/logout','POST');location='/login'};
+api('/api/eu').then(e=>{$('#usr').textContent=e.nome});
 $('#col').addEventListener('change',buscar);
 $('#mot').onchange=()=>$('#moo').hidden=$('#mot').value!=='Outro';
 $('#dia').onchange=load;

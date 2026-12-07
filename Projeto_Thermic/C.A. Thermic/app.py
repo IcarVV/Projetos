@@ -78,11 +78,16 @@ with db() as c:
     CREATE TABLE IF NOT EXISTS ops(id INTEGER PRIMARY KEY AUTOINCREMENT, turno_id INTEGER, op TEXT,
         inicio TEXT, fim TEXT);
     CREATE TABLE IF NOT EXISTS maquinas(id INTEGER PRIMARY KEY AUTOINCREMENT, turno_id INTEGER, maquina TEXT,
-        inicio TEXT, fim TEXT);""")
+        inicio TEXT, fim TEXT);
+    CREATE TABLE IF NOT EXISTS acessos(usuario_id INTEGER, sistema TEXT, PRIMARY KEY(usuario_id, sistema));""")
     try:  # guarda o código da sessão ativa de cada login (um login = um aparelho por vez)
         c.execute("ALTER TABLE usuarios ADD COLUMN sessao TEXT")
     except sqlite3.OperationalError:
         pass  # a coluna já existe
+    if not c.execute("SELECT 1 FROM config WHERE chave='acessos_ok'").fetchone():  # só na primeira vez
+        for r in c.execute("SELECT id FROM usuarios").fetchall():  # usuários antigos: cronoanálise e ferramentaria
+            c.executemany("INSERT OR IGNORE INTO acessos VALUES(?,?)", [(r["id"], "cronoanalise"), (r["id"], "ferramentaria")])
+        c.execute("INSERT INTO config VALUES('acessos_ok','1')")
 
 
 def agora():
@@ -156,6 +161,13 @@ def maquinas_do_dia(data):
     return lista
 
 
+SISTEMAS = ("cronoanalise", "ferramentaria", "relatorio")
+
+
+def sis_ok(lista):
+    return sorted({s for s in (lista or []) if s in SISTEMAS})
+
+
 # ---------- usuários (login e senha) e senha de administrador ----------
 def cfg_get(k):
     with db() as c:
@@ -182,7 +194,8 @@ def usuario_atual():
     if not uid or not tok:
         return None
     with db() as c:  # a sessão só vale se for a mais recente desse login
-        return c.execute("SELECT id, nome FROM usuarios WHERE id=? AND ativo=1 AND sessao=?", (uid, tok)).fetchone()
+        return c.execute("SELECT u.id, u.nome FROM usuarios u WHERE u.id=? AND u.ativo=1 AND u.sessao=? "
+                         "AND EXISTS(SELECT 1 FROM acessos a WHERE a.usuario_id=u.id AND a.sistema='cronoanalise')", (uid, tok)).fetchone()
 
 
 def admin_ativo():
@@ -232,6 +245,9 @@ def api_login():
         falha()
         return "Login ou senha incorretos.", 401
     FALHAS.pop(request.remote_addr, None)
+    with db() as c:
+        if not c.execute("SELECT 1 FROM acessos WHERE usuario_id=? AND sistema='cronoanalise'", (u["id"],)).fetchone():
+            return "Você não tem acesso a este sistema.", 403
     tok = secrets.token_hex(16)
     with db() as c:  # este aparelho vira o único com sessão ativa; o anterior é desconectado
         c.execute("UPDATE usuarios SET sessao=? WHERE id=?", (tok, u["id"]))
@@ -294,7 +310,10 @@ def admin_lista():
     if not admin_ativo():
         return "Entre como administrador.", 401
     with db() as c:
-        return jsonify([dict(r) for r in c.execute("SELECT id, nome, login, ativo FROM usuarios ORDER BY nome")])
+        us = [dict(r) for r in c.execute("SELECT id, nome, login, ativo FROM usuarios ORDER BY nome")]
+        for u in us:
+            u["acessos"] = [r["sistema"] for r in c.execute("SELECT sistema FROM acessos WHERE usuario_id=?", (u["id"],))]
+        return jsonify(us)
 
 
 @app.post("/api/admin/usuarios")
@@ -310,7 +329,8 @@ def admin_novo():
     with db() as c:
         if c.execute("SELECT 1 FROM usuarios WHERE login=?", (login,)).fetchone():
             return "Esse login já existe.", 400
-        c.execute("INSERT INTO usuarios(nome,login,senha) VALUES(?,?,?)", (nome, login, generate_password_hash(senha)))
+        cur = c.execute("INSERT INTO usuarios(nome,login,senha) VALUES(?,?,?)", (nome, login, generate_password_hash(senha)))
+        c.executemany("INSERT OR IGNORE INTO acessos VALUES(?,?)", [(cur.lastrowid, s) for s in sis_ok(j.get("acessos"))])
     return jsonify(ok=True)
 
 
@@ -327,6 +347,9 @@ def admin_edita(i):
             c.execute("UPDATE usuarios SET ativo=? WHERE id=?", (1 if j["ativo"] else 0, i))
         if senha:
             c.execute("UPDATE usuarios SET senha=?, sessao=NULL WHERE id=?", (generate_password_hash(senha), i))
+        if "acessos" in j:  # vale na hora: cada pedido confere a permissão
+            c.execute("DELETE FROM acessos WHERE usuario_id=?", (i,))
+            c.executemany("INSERT INTO acessos VALUES(?,?)", [(i, s) for s in sis_ok(j["acessos"])])
     return jsonify(ok=True)
 
 
