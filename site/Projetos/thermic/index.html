@@ -1,363 +1,90 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/LogoThermic.ico" type="image/x-icon">
-<title>Thermic - Cronoanálise</title>
-
-<style>
-  :root{
-    --chapa:#e6e9ec;
-    --papel:#f7f8f9;
-    --aco:#800812;
-    --mut:#5b6672;
-    --linha:#c3cad1;
-    --azul:#25040a;
-    --brasa:#d23b1c;
-    --palha:#f3e3a6
-  }
-  
-  *{box-sizing:border-box}
-
-  body{
-    margin:0;background:var(--chapa);
-    color:var(--aco);
-    font:16px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif
-  }
-
-  [hidden]{display:none!important}
-
-  header{
-    display:flex;
-    flex-wrap:wrap;
-    gap:12px;
-    justify-content:space-between;
-    align-items:center;
-    padding:12px 20px;
-    background:var(--aco);
-    color:#fff
-  }
-
-  h1{
-    margin:0;
-    font-size:22px;
-    font-weight:600
-  }
-
-  h1 small{
-    font-weight:400;
-    opacity:.7;
-    margin-left:8px;
-    font-size:18px
-  }
-
-  .bar{display:flex;
-    gap:8px;
-    flex-wrap:wrap
-  }
-
-  header img{
-    background:#fff;
-    padding:4px 8px;
-    border-radius:2px
-  }
-
-  #rel{
-    align-self:center;
-    font-variant-numeric:tabular-nums
-  }
-
-  main{
-    max-width:1280px;
-    margin:0 auto;
-    padding:16px;
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    gap:20px
-  }
-
-  section{ 
-    background:var(--papel);
-    border-top:6px solid var(--azul);
-    padding:14px 16px 8px
-  }
-
-  h2{
-    margin:0 0 12px;
-    font-size:18px
-  }
-  
-  .form{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin-bottom:12px;
-    align-items:end
-  }
-
-  .voltarHome {
-    text-align: center;
-    margin: 30px 0;
-  }
-
-  .voltarHome a {
-    color: var(--papel);
-    text-decoration: none;
-    font-size: 16px;
-    letter-spacing: 2px;
-  }
-
-  label{
-    display:grid;
-    gap:2px;
-    font-size:13px;
-    color:var(--mut)
-  }
-
-  input,select,button,.btn{
-    font:inherit;
-    min-height:42px;
-    padding:6px 10px;
-    border:1px solid var(--linha);
-    border-radius:3px;
-    background:#fff;
-    color:var(--aco)
-  }
-  
-  button,.btn{
-    cursor:pointer;
-    text-decoration:none;
-    display:inline-flex;
-    align-items:center
-  }
-
-  .pri,.btn{
-    background:var(--azul);
-    border-color:var(--azul);
-    color:#fff;
-    font-weight:600
-  }
-
-  :focus-visible{
-    outline:3px solid var(--brasa);
-    outline-offset:1px
-  }
-
-  .scroll{
-    overflow-x:auto
-  }
-
-  table{
-    width:100%;
-    border-collapse:collapse;
-    font-variant-numeric:tabular-nums;
-    white-space:nowrap
-  }
-
-  th,td{padding:6px 8px;
-    border-bottom:1px solid var(--linha);
-    text-align:left
-  }
-
-  th{
-    font-size:13px;
-    font-weight:500;
-    color:var(--mut)
-  }
-
-  td input{
-    min-height:36px;
-    padding:2px 6px
-  }
-
-  .x{border:0;
-    background:none;
-    color:var(--mut);
-    min-width:36px;
-    justify-content:center
-  }
-
-  .aberta td{
-    background:var(--palha)
-  }
-
-  .estouro td{
-    background:var(--brasa);
-    color:#fff;
-    font-weight:600
-  }
-
-  .estouro input,.estouro button{
-    color:var(--aco)
-  }
-
-  .dur{
-    font-size:20px;
-    font-weight:600
-  }
-
-  #aviso{
-    background:var(--brasa);
-    color:#fff;
-    padding:12px 16px;
-    font-weight:600
-  }
-
-  .vazio{
-    color:var(--mut);
-    padding:8px
-  }
-
-  #tot{font-size:14px;font-weight:500;color:var(--mut);margin-left:10px}
-
-  .seg{display:flex;margin-bottom:10px}
-  .seg button{border-radius:0}
-  .seg button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
-  #gr .resumo{color:var(--mut);margin-bottom:6px}
-  #gr .lin{display:grid;grid-template-columns:minmax(120px,240px) 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linha)}
-  #gr .lb{overflow-wrap:anywhere}
-  .barra{background:var(--chapa);height:22px}
-  .barra i{display:block;height:100%;background:var(--aco)}
-  .vl{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-  .vl small{font-weight:400;color:var(--mut)}
-
-  .lk{border:0;background:none;padding:0;min-height:0;color:var(--aco);font-weight:600;text-decoration:underline;text-align:left}
-  .estouro .lk{color:#fff}
-  dialog{width:min(720px,94vw);max-height:85vh;padding:0;border:0;border-top:6px solid var(--azul);background:var(--papel);color:var(--aco)}
-  dialog::backdrop{background:rgba(0,0,0,.5)}
-  .dc{padding:16px 20px}
-  .dc .sub{margin:0 0 10px;color:var(--mut)}
-  .dc .resumo{margin:8px 0 0;color:var(--mut)}
-  .dc .fecha{margin-top:14px}
-
-  @media(max-width:700px){
-
-    .scroll{
-      overflow:visible
-    }
-
-    table,tbody,tr,td{
-      display:block
-    }
-
-    .cab{
-      display:none
-    }
-
-    tr{
-      background:#fff;
-      border:1px solid var(--linha);
-      border-left:5px solid var(--azul);
-      margin-bottom:10px;
-      padding:4px 10px
-    }
-
-    tr.aberta{
-      background:var(--palha)
-    }
-
-    tr.estouro{
-      background:var(--brasa);
-      border-left-color:var(--aco)
-    }
-
-    td{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:10px;border:0;
-      padding:5px 0
-    }
-
-    td[data-l]::before{
-      content:attr(data-l);
-      color:var(--mut);
-      font-size:14px
-    }
-
-    .estouro td[data-l]::before{
-      color:#fff
-    }
-
-    .aberta td,.estouro td{
-      background:none
-    }
-
-    td:last-child{
-      justify-content:flex-end
-    }
-
-    .form>*{
-      flex:1 1 140px
-    }
-
-    table{white-space:normal}
-    td.vazio{display:block}
-    td[data-l]{text-align:right}
-    td[data-l]::before{flex:none;text-align:left}
-
-    #gr .lin{grid-template-columns:1fr auto}
-    #gr .lb{grid-column:1}
-    #gr .vl{grid-column:2;grid-row:1}
-    #gr .barra{grid-column:1/-1;grid-row:2}
-    
-  }
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cronoanálise (C.A. Termica) | Ícaro Viccario</title>
+    <meta name="description" content="Sistema web de cronoanálise usado numa fábrica: registra entradas, saídas, pausas, OPs e máquinas dos operadores e gera Excel no fim do dia.">
+    <meta name="author" content="Ícaro Viccario">
+    <link rel="canonical" href="https://portifolioicaro.com.br/Projetos/thermic/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Sistema de Cronoanálise (C.A. Termica) | Ícaro Viccario">
+    <meta property="og:description" content="Sistema web de cronoanálise usado numa fábrica: registra entradas, saídas, pausas, OPs e máquinas dos operadores e gera Excel no fim do dia.">
+    <meta property="og:url" content="https://portifolioicaro.com.br/Projetos/thermic/">
+    <meta property="og:image" content="https://portifolioicaro.com.br/img/print_projeto_thermic.webp">
+    <link rel="stylesheet" href="/CSS/styles.css">
+    <link rel="icon" href="/img/Logo.ico" type="image/x-icon">
+    <script src="/JS/Nav.js" defer></script>
 </head>
 
 <body>
-  <header>
 
-    <div class="voltarHome">
-      <a href="/Projetos/">_voltar</a>
-    </div>
+        <header class="topo">
+            <h1>Portfólio Ícaro Viccario</h1>
+        </header>
 
-    <h1>Termica<small>Cronoanálise</small></h1>
-    <div class="bar"> <span id="rel"></span> <input type="date" id="dia" aria-label="Dia"> 
-    
-      <a class="btn" id="exp">Exportar Excel</a> 
-    
-    </div>
+        <nav class="navbar" aria-label="Navegação principal">
+            <div class="nav-logo">
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/"><span aria-hidden="true">HOM3</span><span class="sr-only">Home</span></a></li>
+                    <li><a href="https://www.linkedin.com/in/%C3%ADcaro-viccario/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">L1NK3DIN</span><span class="sr-only">LinkedIn</span></a></li>
+                    <li><a href="/Projetos/"><span aria-hidden="true">PROJETO5</span><span class="sr-only">Projetos</span></a></li>
+                    <li><a href="/Galeria/"><span aria-hidden="true">GAL3R1A</span><span class="sr-only">Galeria</span></a></li>
+                    <li><a href="/Formulario/"><span aria-hidden="true">FALE COM1GO</span><span class="sr-only">Fale comigo</span></a></li>
+                </ul>
+            </div>
+        </nav>
 
-  </header>
+        <main class="projeto-pagina">
 
-  <main>
-    <div id="aviso" hidden></div>
-    <section>
-      <h2>Entrada e saída<span id="tot"></span></h2>
-      <div class="form">
-        <label>Operador<input id="nome" placeholder="Nome"></label>
-        <label>Processo<input id="proc" placeholder="Ex.: soldagem"></label>
-        <label>Hora manual (vazio = hora do PC)<input id="hent" type="time" step="1"></label>
-        <button class="pri" onclick="novoTurno()">Registrar entrada</button>
-      </div>
-      <div class="scroll"><table id="tt"></table></div>
-    </section>
-    <section>
-      <h2>Pausas</h2>
-      <div class="form">
-        <label>Operador<select id="pt"></select></label>
-        <label>OP / Peça<input id="pos" placeholder="Ex.: OP 1234"></label>
-        <label>Motivo<select id="pm" onchange="$('#po').hidden=this.value!=='Outro'"></select></label>
-        <label id="po" hidden>Qual motivo?<input id="pot"></label>
-        <label>Hora manual (vazio = hora do PC)<input id="phi" type="time" step="1"></label>
-        <button class="pri" onclick="novaPausa()">Abrir pausa</button>
-      </div>
-      <div class="scroll"><table id="tp"></table></div>
-    </section>
-    <section>
-      <h2>Resumo das pausas</h2>
-      <div class="seg">
-        <button id="g1" aria-pressed="true" onclick="gmod('motivo')">Por motivo</button>
-        <button id="g2" aria-pressed="false" onclick="gmod('nome')">Por operador</button>
-      </div>
-      <div id="gr"></div>
-    </section>
-  </main>
-  <dialog id="dlg"><div class="dc"><div id="dlgc"></div><button class="pri fecha" onclick="fechar()">Fechar</button></div></dialog>
-  
+            <a class="projeto-voltar" href="/Projetos/">_voltar</a>
+
+            <h1>Sistema de Cronoanálise</h1>
+            <p><span class="etiqueta">EM ANDAMENTO</span> &nbsp; <span class="mut-versao">Versão atual: V1.8</span></p>
+
+            <p>Sistema interno que desenvolvi para a Termica, em Pederneiras (SP), para acompanhar o tempo dos operadores no chão de fábrica. Ele roda num servidor em um PC da empresa e é acessado pelo navegador, no computador ou no celular, por qualquer pessoa autorizada.</p>
+            <p>No fim do dia o sistema gera uma planilha Excel com tudo o que foi registrado, incluindo o tempo real de trabalho de cada pessoa.</p>
+
+            <p class="aviso-demo">
+                Mostruário: a tela abaixo é uma cópia da interface real, com <strong>dados fictícios</strong>.
+                Ela não grava nada, e funções como login, Excel e PDF só existem no sistema instalado na empresa.
+            </p>
+
+            <iframe class="demo-frame" src="/Projetos/thermic/demo/" title="Demonstração: Sistema de Cronoanálise" loading="lazy"></iframe>
+            <p class="demo-link"><a class="projeto-voltar" href="/Projetos/thermic/demo/" target="_blank" rel="noopener">Abrir a demonstração em tela cheia ↗</a></p>
+
+            <h2>O que o sistema faz</h2>
+            <ul class="tracklist">
+                <li><strong>Entrada e saída:</strong> entrada, saída para almoço, volta do almoço e saída final, com a hora do PC ou uma hora digitada à mão.</li>
+                <li><strong>Pausas:</strong> motivo em lista fixa (ou "Outro"), OP/peça e cronômetro ao vivo. Quando uma pausa passa do limite, aparece um alerta e a linha fica vermelha.</li>
+                <li><strong>Ordens de produção (OP):</strong> a OP é anexada ao operador e já vem preenchida ao abrir uma pausa.</li>
+                <li><strong>Troca de máquina:</strong> registra de que hora a que hora cada pessoa trabalhou em cada máquina.</li>
+                <li><strong>Resumo das pausas:</strong> gráfico por motivo ou por operador, clicável, com o detalhamento mensal de cada pessoa.</li>
+                <li><strong>Excel do dia:</strong> um arquivo por dia, com abas de entrada/saída, pausas, OPs e máquinas.</li>
+                <li><strong>Acesso:</strong> login e senha por usuário, cadastro feito só pelo administrador, um aparelho por login e registro de auditoria das ações.</li>
+            </ul>
+
+            <h2>Integração</h2>
+            <p>É a base dos outros dois sistemas: a Ferramentaria busca a OP do colaborador aqui, e o Relatório de Atividades usa as máquinas, os operadores e o tempo real trabalhado (menos as pausas) registrados na cronoanálise.</p>
+
+            <h2>Tecnologias</h2>
+            <div class="tags-projeto">
+                <span class="etiqueta">PYTHON</span>
+                <span class="etiqueta">FLASK</span>
+                <span class="etiqueta">SQLITE</span>
+                <span class="etiqueta">OPENPYXL</span>
+                <span class="etiqueta">HTML / CSS / JS</span>
+                <span class="etiqueta">PYINSTALLER (.EXE)</span>
+            </div>
+
+        </main>
+
+        <footer>
+            <span class="direitos">&copy; 2026 Ícaro Viccario - Todos os direitos reservados.</span>
+            <span class="direitos">Desenvolvido por Ícaro Viccario.</span>
+        </footer>
+
 </body>
-
 </html>

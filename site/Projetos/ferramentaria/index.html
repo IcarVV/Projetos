@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema da Ferramentaria (Termica) | Ícaro Viccario</title>
+    <meta name="description" content="Sistema web da ferramentaria de uma fábrica: registra a saída de ferramentas por colaborador, OP e máquina, com gráfico de peças retiradas por máquina.">
+    <meta name="author" content="Ícaro Viccario">
+    <link rel="canonical" href="https://portifolioicaro.com.br/Projetos/ferramentaria/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Sistema da Ferramentaria (Termica) | Ícaro Viccario">
+    <meta property="og:description" content="Sistema web da ferramentaria de uma fábrica: registra a saída de ferramentas por colaborador, OP e máquina, com gráfico de peças retiradas por máquina.">
+    <meta property="og:url" content="https://portifolioicaro.com.br/Projetos/ferramentaria/">
+    <meta property="og:image" content="https://portifolioicaro.com.br/img/print_projeto_ferramentaria.webp">
+    <link rel="stylesheet" href="/CSS/styles.css">
+    <link rel="icon" href="/img/Logo.ico" type="image/x-icon">
+    <script src="/JS/Nav.js" defer></script>
+</head>
+
+<body>
+
+        <header class="topo">
+            <h1>Portfólio Ícaro Viccario</h1>
+        </header>
+
+        <nav class="navbar" aria-label="Navegação principal">
+            <div class="nav-logo">
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/"><span aria-hidden="true">HOM3</span><span class="sr-only">Home</span></a></li>
+                    <li><a href="https://www.linkedin.com/in/%C3%ADcaro-viccario/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">L1NK3DIN</span><span class="sr-only">LinkedIn</span></a></li>
+                    <li><a href="/Projetos/"><span aria-hidden="true">PROJETO5</span><span class="sr-only">Projetos</span></a></li>
+                    <li><a href="/Galeria/"><span aria-hidden="true">GAL3R1A</span><span class="sr-only">Galeria</span></a></li>
+                    <li><a href="/Formulario/"><span aria-hidden="true">FALE COM1GO</span><span class="sr-only">Fale comigo</span></a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="projeto-pagina">
+
+            <a class="projeto-voltar" href="/Projetos/">_voltar</a>
+
+            <h1>Sistema da Ferramentaria</h1>
+            <p><span class="etiqueta">EM ANDAMENTO</span> &nbsp; <span class="mut-versao">Versão atual: V1.5</span></p>
+
+            <p>Sistema da ferramentaria da Termica, feito para saber quais ferramentas saem, para quem, em qual máquina e por quê. Quem atende no balcão digita o nome do colaborador e a OP vem sozinha, puxada da cronoanálise.</p>
+            <p>No fim do dia o gráfico mostra quantas peças foram retiradas por máquina, o que ajuda a enxergar onde há mais quebra e mais afiação.</p>
+
+            <p class="aviso-demo">
+                Mostruário: a tela abaixo é uma cópia da interface real, com <strong>dados fictícios</strong>.
+                Ela não grava nada, e funções como login, Excel e PDF só existem no sistema instalado na empresa.
+            </p>
+
+            <iframe class="demo-frame" src="/Projetos/ferramentaria/demo/" title="Demonstração: Sistema da Ferramentaria" loading="lazy"></iframe>
+            <p class="demo-link"><a class="projeto-voltar" href="/Projetos/ferramentaria/demo/" target="_blank" rel="noopener">Abrir a demonstração em tela cheia ↗</a></p>
+
+            <h2>O que o sistema faz</h2>
+            <ul class="tracklist">
+                <li><strong>Registro da saída:</strong> colaborador, OP, recurso (máquina ou processo), ferramenta e quantidade.</li>
+                <li><strong>OP automática:</strong> ao digitar o colaborador, a OP é buscada na cronoanálise (e pode ser corrigida à mão).</li>
+                <li><strong>Motivo da troca:</strong> Afiação, Quebra ou Outro, com um campo para escrever o motivo.</li>
+                <li><strong>Saídas do dia:</strong> tabela com hora, colaborador, OP, recurso, ferramenta, quantidade e motivo.</li>
+                <li><strong>Gráfico por máquina:</strong> quantidade de peças retiradas em cada máquina, no mesmo estilo da cronoanálise.</li>
+                <li><strong>Acesso:</strong> mesmo login e senha da cronoanálise, com registro de auditoria.</li>
+            </ul>
+
+            <h2>Integração</h2>
+            <p>Lê (só leitura) o banco da cronoanálise para trazer OP e operadores. As quantidades de ferramentas trocadas e quebradas aparecem depois no Relatório de Atividades, por OP.</p>
+
+            <h2>Tecnologias</h2>
+            <div class="tags-projeto">
+                <span class="etiqueta">PYTHON</span>
+                <span class="etiqueta">FLASK</span>
+                <span class="etiqueta">SQLITE</span>
+                <span class="etiqueta">HTML / CSS / JS</span>
+                <span class="etiqueta">PYINSTALLER (.EXE)</span>
+            </div>
+
+        </main>
+
+        <footer>
+            <span class="direitos">&copy; 2026 Ícaro Viccario - Todos os direitos reservados.</span>
+            <span class="direitos">Desenvolvido por Ícaro Viccario.</span>
+        </footer>
+
+</body>
+</html>

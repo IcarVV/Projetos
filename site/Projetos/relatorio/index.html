@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Atividades (Termica) | Ícaro Viccario</title>
+    <meta name="description" content="Sistema web de relatório de atividades de usinagem: compara tempo padrão e tempo real por OP, calcula tempo estimado, mostra gráficos e gera PDF.">
+    <meta name="author" content="Ícaro Viccario">
+    <link rel="canonical" href="https://portifolioicaro.com.br/Projetos/relatorio/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Relatório de Atividades (Termica) | Ícaro Viccario">
+    <meta property="og:description" content="Sistema web de relatório de atividades de usinagem: compara tempo padrão e tempo real por OP, calcula tempo estimado, mostra gráficos e gera PDF.">
+    <meta property="og:url" content="https://portifolioicaro.com.br/Projetos/relatorio/">
+    <meta property="og:image" content="https://portifolioicaro.com.br/img/print_projeto_relatorio.webp">
+    <link rel="stylesheet" href="/CSS/styles.css">
+    <link rel="icon" href="/img/Logo.ico" type="image/x-icon">
+    <script src="/JS/Nav.js" defer></script>
+</head>
+
+<body>
+
+        <header class="topo">
+            <h1>Portfólio Ícaro Viccario</h1>
+        </header>
+
+        <nav class="navbar" aria-label="Navegação principal">
+            <div class="nav-logo">
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="/"><span aria-hidden="true">HOM3</span><span class="sr-only">Home</span></a></li>
+                    <li><a href="https://www.linkedin.com/in/%C3%ADcaro-viccario/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">L1NK3DIN</span><span class="sr-only">LinkedIn</span></a></li>
+                    <li><a href="/Projetos/"><span aria-hidden="true">PROJETO5</span><span class="sr-only">Projetos</span></a></li>
+                    <li><a href="/Galeria/"><span aria-hidden="true">GAL3R1A</span><span class="sr-only">Galeria</span></a></li>
+                    <li><a href="/Formulario/"><span aria-hidden="true">FALE COM1GO</span><span class="sr-only">Fale comigo</span></a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="projeto-pagina">
+
+            <a class="projeto-voltar" href="/Projetos/">_voltar</a>
+
+            <h1>Relatório de Atividades</h1>
+            <p><span class="etiqueta">EM ANDAMENTO</span> &nbsp; <span class="mut-versao">Versão atual: V1.4</span></p>
+
+            <p>Sistema para registrar e analisar as atividades de usinagem de cada OP: quanto tempo era o padrão, quanto foi o real e por que houve diferença. Ao digitar a OP, a máquina, o operador, as ferramentas trocadas e o tempo real atual vêm das outras duas ferramentas.</p>
+            <p>Também calcula o tempo estimado de serviços como frisos e torneamento externo, e reúne tudo num PDF.</p>
+
+            <p class="aviso-demo">
+                Mostruário: a tela abaixo é uma cópia da interface real, com <strong>dados fictícios</strong>.
+                Ela não grava nada, e funções como login, Excel e PDF só existem no sistema instalado na empresa.
+            </p>
+
+            <iframe class="demo-frame" src="/Projetos/relatorio/demo/" title="Demonstração: Relatório de Atividades" loading="lazy"></iframe>
+            <p class="demo-link"><a class="projeto-voltar" href="/Projetos/relatorio/demo/" target="_blank" rel="noopener">Abrir a demonstração em tela cheia ↗</a></p>
+
+            <h2>O que o sistema faz</h2>
+            <ul class="tracklist">
+                <li><strong>Relatório por OP:</strong> atividades com tempo padrão e tempo real, desvio em porcentagem e observações.</li>
+                <li><strong>Dados automáticos:</strong> máquina e operador vêm da cronoanálise; ferramentas trocadas e quebradas, da ferramentaria.</li>
+                <li><strong>Tempo real atual:</strong> tempo trabalhado na peça menos as pausas, com opção de distribuir pelas atividades na proporção do padrão.</li>
+                <li><strong>Fotos como prova:</strong> anexos com legenda para explicar o motivo de uma demora.</li>
+                <li><strong>Cálculo do tempo estimado:</strong> friso (profundidade, passes, rpm, avanço) e Ø externo, salvo na OP, com data prevista de término.</li>
+                <li><strong>Gráficos:</strong> padrão x real por máquina e, por OP, padrão x real atual x estimado.</li>
+                <li><strong>Peças e tempos padrão:</strong> cadastro de peças com atividades, tempos atual e anterior e lista de materiais.</li>
+                <li><strong>PDF:</strong> relatório com os dados de todos os sistemas, filtrável por OP e período.</li>
+            </ul>
+
+            <h2>Integração</h2>
+            <p>Reúne os dados dos três sistemas: lê a cronoanálise (operadores, máquinas, tempo trabalhado e pausas) e a ferramentaria (ferramentas trocadas e quebradas) para montar o relatório e o PDF final.</p>
+
+            <h2>Tecnologias</h2>
+            <div class="tags-projeto">
+                <span class="etiqueta">PYTHON</span>
+                <span class="etiqueta">FLASK</span>
+                <span class="etiqueta">SQLITE</span>
+                <span class="etiqueta">REPORTLAB (PDF)</span>
+                <span class="etiqueta">HTML / CSS / JS</span>
+                <span class="etiqueta">PYINSTALLER (.EXE)</span>
+            </div>
+
+        </main>
+
+        <footer>
+            <span class="direitos">&copy; 2026 Ícaro Viccario - Todos os direitos reservados.</span>
+            <span class="direitos">Desenvolvido por Ícaro Viccario.</span>
+        </footer>
+
+</body>
+</html>

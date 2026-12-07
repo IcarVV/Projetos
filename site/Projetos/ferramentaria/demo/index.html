@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/img/Logo.ico" type="image/x-icon">
+<title>Termica - Ferramentaria (demonstração)</title>
+<style>
+:root{--chapa:#e6e9ec;--papel:#f7f8f9;--aco:#800812;--mut:#5b6672;--linha:#c3cad1;--azul:#25040a;--brasa:#d23b1c;--palha:#f3e3a6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--chapa);color:var(--aco);font:16px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--aco);color:#fff}
+header img{background:#fff;padding:4px 8px;border-radius:2px}
+h1{margin:0;font-size:22px;font-weight:600}h1 small{font-weight:400;opacity:.7;margin-left:8px;font-size:18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+main{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+section{background:var(--papel);border-top:6px solid var(--azul);padding:14px 16px 8px}
+h2{margin:0 0 12px;font-size:18px}h2 span{font-size:14px;font-weight:500;color:var(--mut);margin-left:10px}
+.form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:end}
+label{display:grid;gap:2px;font-size:13px;color:var(--mut);flex:1 1 160px}
+input,select,button{font:inherit;min-height:42px;padding:6px 10px;border:1px solid var(--linha);border-radius:3px;background:#fff;color:var(--aco)}
+button{cursor:pointer}.pri{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--brasa);outline-offset:1px}
+.dica{margin:-4px 0 10px;font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:6px 8px;border-bottom:1px solid var(--linha);text-align:left}th{font-size:13px;font-weight:500;color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);min-width:36px}
+.vazio{color:var(--mut);padding:8px}
+#gr .resumo{color:var(--mut);margin-bottom:6px}
+#gr .lin{display:grid;grid-template-columns:minmax(120px,240px) 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linha)}
+.barra{background:var(--chapa);height:22px}.barra i{display:block;height:100%;background:var(--aco)}
+.vl{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.vl small{font-weight:400;color:var(--mut)}
+@media(max-width:700px){
+  .scroll{overflow:visible}table,tbody,tr,td{display:block}.cab{display:none}
+  tr{background:#fff;border:1px solid var(--linha);border-left:5px solid var(--azul);margin-bottom:10px;padding:4px 10px}
+  td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:5px 0;text-align:right;white-space:normal}
+  td[data-l]::before{content:attr(data-l);color:var(--mut);font-size:14px;flex:none;text-align:left}
+  td:last-child{justify-content:flex-end}td.vazio{display:block}
+  .form>*{flex:1 1 140px}
+  #gr .lin{grid-template-columns:1fr auto}#gr .barra{grid-column:1/-1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<script>window.DEMO='ferramentaria'</script>
+<script src="/JS/demo-thermic.js"></script>
+<header>
+  <h1>Termica<small>Ferramentaria</small></h1>
+  <div class="bar"><span id="rel"></span><input type="date" id="dia" aria-label="Dia"><span id="usr"></span><button onclick="sair()">Sair</button></div>
+</header>
+<main>
+  <section>
+    <h2>Registrar saída de ferramenta</h2>
+    <div class="form">
+      <label>Colaborador<input id="col" list="cols" placeholder="Nome" autocomplete="off"></label>
+      <datalist id="cols"></datalist>
+      <label>OP<input id="op" placeholder="Automático"></label>
+      <label>Recurso (máquina ou processo)<input id="rec" list="recs" placeholder="Escolha ou digite a máquina" autocomplete="off"></label>
+      <datalist id="recs"></datalist>
+    </div>
+    <p class="dica" id="dica"></p>
+    <div class="form">
+      <label>Ferramenta<input id="fer" placeholder="Ex.: fresa 16 mm"></label>
+      <label style="flex:0 1 100px">Qtd.<input id="qtd" type="number" min="1" max="999" value="1"></label>
+      <label>Motivo da troca<select id="mot"><option>Afiação</option><option>Quebra</option><option>Outro</option></select></label>
+      <label id="moo" hidden>Qual motivo?<input id="mot2"></label>
+      <button class="pri" onclick="salvar()">Registrar saída</button>
+    </div>
+  </section>
+  <section>
+    <h2>Saídas do dia<span id="tot"></span></h2>
+    <div class="scroll"><table id="tt"></table></div>
+  </section>
+  <section>
+    <h2>Peças retiradas por máquina</h2>
+    <div id="gr"></div>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dia=()=>$('#dia').value;
+let D,CK,SIG='';
+async function api(u,m='GET',b){
+  const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b&&JSON.stringify(b)});
+  if(r.status===401){demoAviso('Demonstração: o login só existe no sistema real.');throw 0}
+  if(!r.ok){alert(await r.text());throw 0}
+  return r.json();
+}
+async function load(){
+  const nd=await api('/api/dia?data='+dia());
+  CK={t:Date.now(),s:nd.agora.split(':').reduce((a,x)=>a*60+ +x,0)}; // relógio do PC (servidor)
+  if(!dia())$('#dia').value=nd.data;
+  const s=JSON.stringify(nd.saidas);
+  if(s===SIG)return;
+  SIG=s;D=nd;render();
+}
+function relogio(){
+  if(!CK)return;
+  const s=(CK.s+Math.floor((Date.now()-CK.t)/1000))%86400,p=x=>String(Math.floor(x)).padStart(2,'0');
+  $('#rel').textContent='Hora do PC '+p(s/3600)+':'+p(s%3600/60)+':'+p(s%60);
+}
+function render(){
+  const S=D.saidas,tp=S.reduce((a,s)=>a+s.qtd,0);
+  $('#tot').textContent=`${tp} peça${tp==1?'':'s'} em ${S.length} saída${S.length==1?'':'s'}`;
+  $('#tt').innerHTML=S.length
+    ?'<tr class="cab"><th>Hora</th><th>Colaborador</th><th>OP</th><th>Recurso</th><th>Ferramenta</th><th>Qtd.</th><th>Motivo</th><th></th></tr>'
+      +S.map(s=>`<tr><td data-l="Hora">${s.hora}</td><td data-l="Colaborador">${esc(s.colaborador)}</td><td data-l="OP">${esc(s.op)}</td><td data-l="Recurso">${esc(s.recurso)}</td><td data-l="Ferramenta">${esc(s.ferramenta)}</td><td data-l="Qtd.">${s.qtd}</td><td data-l="Motivo">${esc(s.motivo==='Outro'?'Outro: '+s.motivo_outro:s.motivo)}</td><td><button class="x" title="Apagar" onclick="apaga(${s.id})">✕</button></td></tr>`).join('')
+    :'<tr><td class="vazio">Nenhuma saída registrada neste dia.</td></tr>';
+  const g={};
+  S.forEach(s=>{const k=s.recurso||'Sem recurso',kk=k.toLowerCase();(g[kk]=g[kk]||{l:k,p:0,n:0}).p+=s.qtd;g[kk].n++});
+  const li=Object.entries(g).sort((a,b)=>b[1].p-a[1].p),mx=li.length?li[0][1].p:1;
+  $('#gr').innerHTML=li.length
+    ?`<div class="resumo">${tp} peça${tp==1?'':'s'} em ${S.length} saída${S.length==1?'':'s'}</div>`+li.map(([k,v])=>`<div class="lin"><span>${esc(v.l)}</span><span class="barra"><i style="width:${Math.max(2,v.p/mx*100)}%"></i></span><span class="vl">${v.p} <small>(${v.n} saída${v.n==1?'':'s'})</small></span></div>`).join('')
+    :'<div class="vazio">Nenhuma saída neste dia.</div>';
+}
+async function cols(){const l=await api('/api/colaboradores');$('#cols').innerHTML=l.map(n=>`<option value="${esc(n)}">`).join('')}
+async function recs(){const l=await api('/api/recursos');$('#recs').innerHTML=l.map(n=>`<option value="${esc(n)}">`).join('')}
+async function buscar(){
+  const n=$('#col').value.trim();
+  if(!n){$('#dica').textContent='';return}
+  const r=await api('/api/colaborador?nome='+encodeURIComponent(n));
+  $('#op').value=r.achou?r.op:'';
+  $('#dica').textContent=r.achou?(r.op?'OP puxada da cronoanálise. Informe o recurso (máquina).':'Colaborador achado na cronoanálise, mas sem OP anexada: informe a OP e o recurso.')
+    :(r.integracao?'Colaborador não está nas entradas de hoje da cronoanálise: preencha OP e recurso.':'Cronoanálise não encontrada: preencha OP e recurso.');
+}
+async function salvar(){
+  await api('/api/saida','POST',{colaborador:$('#col').value,op:$('#op').value,recurso:$('#rec').value,ferramenta:$('#fer').value,qtd:+$('#qtd').value,motivo:$('#mot').value,motivo_outro:$('#mot2').value});
+  ['#col','#op','#rec','#fer','#mot2'].forEach(s=>$(s).value='');
+  $('#qtd').value=1;$('#mot').value='Afiação';$('#moo').hidden=true;$('#dica').textContent='';
+  load();
+}
+const apaga=async id=>{if(confirm('Apagar esta saída?')){await api('/api/saida/'+id,'DELETE');load()}};
+const sair=async()=>{await api('/api/logout','POST');demoAviso('Demonstração: o login só existe no sistema real.')};
+api('/api/eu').then(e=>{$('#usr').textContent=e.nome});
+$('#col').addEventListener('change',buscar);
+$('#mot').onchange=()=>$('#moo').hidden=$('#mot').value!=='Outro';
+$('#dia').onchange=load;
+load();cols();recs();
+setInterval(()=>{if(!document.hidden)load()},3000);
+setInterval(relogio,1000);
+setInterval(()=>{cols();recs()},60000);
+</script>
+</body>
+</html>
