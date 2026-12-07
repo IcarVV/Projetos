@@ -1,15 +1,6 @@
-"""Thermic - Relatório de Atividades (usinagem): relatórios, peças com tempos padrão, gráficos e cálculos.
-
-COMO RODAR (no PC da empresa):
-  1) pip install flask waitress reportlab
-  2) Coloque app.py, index.html, pecas_iniciais.json, LogoThermic.png e LogoThermic.ico na mesma pasta
-  3) python app.py (ou iniciar.bat)  ->  nos outros aparelhos (mesma rede): http://IP-DO-PC:5002
-Os dados ficam em relatorio.db (copie esse arquivo para fazer backup). Nada sai da rede da empresa.
-"""
 import json
 import logging
 import os
-import re
 import socket
 import sqlite3
 import sys
@@ -30,11 +21,8 @@ KINDS = ("relatorios", "pecas", "ops", "calculos")
 PASTA = (os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
          else os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(PASTA, "relatorio.db")
-IMGS = os.path.join(PASTA, "imagens")  # fotos anexadas aos relatórios (faça backup junto com o relatorio.db)
-os.makedirs(IMGS, exist_ok=True)
-ID_IMG = re.compile(r"[0-9a-f]{16}")
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 8_000_000
+app.config["MAX_CONTENT_LENGTH"] = 1_000_000
 
 
 @contextmanager
@@ -260,49 +248,6 @@ def api_resumo_ops():
     return jsonify(out)
 
 
-@app.post("/api/img")
-def img_envia():
-    d = request.get_data()
-    if len(d) > 4_000_000:
-        return "Foto grande demais.", 400
-    if d[:3] != b"\xff\xd8\xff":
-        return "Envie uma foto JPEG.", 400
-    i = uuid.uuid4().hex[:16]
-    with open(os.path.join(IMGS, i + ".jpg"), "wb") as f:
-        f.write(d)
-    return jsonify(id=i)
-
-
-@app.get("/api/img/<i>")
-def img_le(i):
-    if not ID_IMG.fullmatch(i):
-        abort(404)
-    return send_from_directory(IMGS, i + ".jpg", mimetype="image/jpeg")
-
-
-def img_apaga(ids):
-    for i in ids:
-        if ID_IMG.fullmatch(str(i)):
-            try:
-                os.remove(os.path.join(IMGS, i + ".jpg"))
-            except OSError:
-                pass
-
-
-def ids_imgs(d):
-    return [x["id"] for x in (d.get("imgs") or []) if isinstance(x, dict) and ID_IMG.fullmatch(str(x.get("id")))]
-
-
-def limpa_orfas():
-    """Apaga fotos enviadas que não ficaram em nenhum relatório (envio cancelado), com mais de 1 dia."""
-    with db() as c:
-        usadas = {i for r in c.execute("SELECT dados FROM docs WHERE kind='relatorios'") for i in ids_imgs(json.loads(r["dados"]))}
-    for n in os.listdir(IMGS):
-        p = os.path.join(IMGS, n)
-        if n.endswith(".jpg") and n[:-4] not in usadas and time.time() - os.path.getmtime(p) > 86400:
-            img_apaga([n[:-4]])
-
-
 @app.get("/api/<k>")
 def lista(k):
     if k not in KINDS:
@@ -319,16 +264,8 @@ def salva(k):
         return "Dados inválidos.", 400
     d["id"] = str(d.get("id") or uuid.uuid4().hex[:12])[:40]
     d.setdefault("criado", datetime.now().strftime("%Y-%m-%dT%H:%M"))  # data e hora do PC
-    antes = []
-    if k == "relatorios":
-        d["imgs"] = [{"id": i, "leg": str(x.get("leg") or "")[:200]} for x in (d.get("imgs") or [])[:12]
-                     if isinstance(x, dict) and ID_IMG.fullmatch(str(i := x.get("id")))]
     with db() as c:
-        if k == "relatorios":
-            r = c.execute("SELECT dados FROM docs WHERE kind=? AND id=?", (k, d["id"])).fetchone()
-            antes = ids_imgs(json.loads(r["dados"])) if r else []
         c.execute("INSERT OR REPLACE INTO docs VALUES(?,?,?,?)", (k, d["id"], json.dumps(d, ensure_ascii=False), time.time()))
-    img_apaga([i for i in antes if i not in ids_imgs(d)])
     return jsonify(d)
 
 
@@ -337,10 +274,7 @@ def apaga(k, i):
     if k not in KINDS:
         abort(404)
     with db() as c:
-        r = c.execute("SELECT dados FROM docs WHERE kind=? AND id=?", (k, i)).fetchone()
         c.execute("DELETE FROM docs WHERE kind=? AND id=?", (k, i))
-    if r and k == "relatorios":
-        img_apaga(ids_imgs(json.loads(r["dados"])))
     return jsonify(ok=True)
 
 
@@ -398,30 +332,6 @@ def gerar_pdf(op="", de="", ate=""):
         t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), VERM), ("GRID", (0, 0), (-1, -1), .4, colors.HexColor("#c3cad1")),
                                ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f7f8f9")]),
                                ("TOPPADDING", (0, 0), (-1, -1), 2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]))
-        return t
-
-    def fotos_pdf(imgs, largura):
-        from reportlab.lib.utils import ImageReader
-        cel = []
-        for x in imgs or []:
-            p = os.path.join(IMGS, str(x.get("id")) + ".jpg")
-            if not (ID_IMG.fullmatch(str(x.get("id"))) and os.path.exists(p)):
-                continue
-            try:
-                w, h = ImageReader(p).getSize()
-            except Exception:
-                continue
-            k = min(80 * mm / w, 58 * mm / h)
-            cel.append([Image(p, width=w * k, height=h * k), P(x.get("leg") or "")])
-        if not cel:
-            return None
-        linhas = [cel[i:i + 3] for i in range(0, len(cel), 3)]
-        dados = []
-        for l in linhas:
-            dados.append([c[0] for c in l] + [""] * (3 - len(l)))
-            dados.append([c[1] for c in l] + [""] * (3 - len(l)))
-        t = Table(dados, colWidths=[largura / 3] * 3)
-        t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOTTOMPADDING", (0, 1), (-1, -1), 8)]))
         return t
 
     def no_filtro(data, o):
@@ -546,9 +456,6 @@ def gerar_pdf(op="", de="", ate=""):
         resumo = f"Padrão {fmin(pl)}   Real {fmin(re_)}   Desvio " + ("-" if dev is None else f"{dev:+.0f}%")
         E.append(KeepTogether([P(cab, "h2"), P(sub), Spacer(1, 3), tabela(["Atividade", "Padrão", "Real"], al or [["-", "", ""]],
                 [W * .5, W * .15, W * .15]), P(resumo, "b")] + ([P("Obs.: " + r["obs"])] if r.get("obs") else [])))
-        fotos = fotos_pdf(r.get("imgs"), W)
-        if fotos:
-            E += [P("Fotos / provas do tempo real:", "b"), fotos]
 
     # 3. cálculos
     E.append(P("3. Cálculos de tempo estimado", "h1"))
@@ -592,11 +499,6 @@ def gerar_pdf(op="", de="", ate=""):
 @app.get("/pdf")
 def pdf():
     de, ate, op = [(request.args.get(k) or "").strip() for k in ("de", "ate", "op")]
-    try:
-        import reportlab  # noqa: F401
-    except ImportError:
-        return ("Falta instalar o reportlab neste PC. Abra o Prompt de Comando (cmd) e rode:  pip install reportlab  "
-                "- depois feche e abra o sistema de novo."), 503
     return send_file(gerar_pdf(op, de, ate), mimetype="application/pdf", download_name=f"Thermic_Relatorio_{date.today().isoformat()}.pdf")
 
 
@@ -627,7 +529,6 @@ def sem_quickedit():
 
 if __name__ == "__main__":
     sem_quickedit()
-    limpa_orfas()
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
     print(f"\nNeste PC: http://127.0.0.1:{PORTA}\nOutros aparelhos (mesma rede): http://{ip_local()}:{PORTA}\n")
     print(f"Pasta dos arquivos: {PASTA}")
