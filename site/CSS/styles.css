@@ -1136,6 +1136,11 @@ table {
     text-align: center;
   }
 
+  /* No celular o iframe mostra só a imagem do currículo, sem o texto ao lado */
+  .lista-formacao {
+    display: none;
+  }
+
   iframe {
     width: 100%;
     max-width: 100%;
