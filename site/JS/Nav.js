@@ -19,6 +19,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Ao abrir o contato no iframe, rola suavemente até ele
+  document.querySelectorAll("[data-rolar-iframe]").forEach(link =>
+    link.addEventListener("click", () => {
+      setTimeout(() => {
+        const frame = document.getElementById("iframe-contato");
+        if (frame) frame.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 300);
+    })
+  );
+
   // Números diferentes de zero na tabela de projetos ganham destaque (via CSS)
   document.querySelectorAll(".tabela-projetos td").forEach(td => {
     const valor = td.textContent.trim();

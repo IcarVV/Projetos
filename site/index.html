@@ -36,7 +36,7 @@
                     <li><a href="/Projetos/"><span aria-hidden="true">PROJETO5</span><span class="sr-only">Projetos</span></a></li>
                     <li><a href="/Galeria/"><span aria-hidden="true">GAL3R1A</span><span class="sr-only">Galeria</span></a></li>
                     <li><a href="/Formulario/"><span aria-hidden="true">FALE COM1GO</span><span class="sr-only">Fale comigo</span></a></li>
-                    <li><a href="/#contato"><span aria-hidden="true">CONTATO5</span><span class="sr-only">Contato</span></a></li>
+                    <li><a href="/contatos.html" target="MeuIframe" data-rolar-iframe><span aria-hidden="true">CONTATO5</span><span class="sr-only">Contato</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -73,58 +73,23 @@
             </ul>
         </section>
 
-        <!-- Currículo -->
-        <section class="secao-curriculo" id="curriculo">
-            <h2>Currículo</h2>
-            <div class="perfil">
-                <a href="/PDF/Curr%C3%ADculoIcaro.pdf" download aria-label="Baixar currículo em PDF">
-                    <div class="foto-curriculo">
-                        <img src="/img/Curr%C3%ADculoIcaro.png" width="400" alt="Currículo Ícaro Viccario" loading="lazy" decoding="async">
-                    </div>
-                    <span class="dica-curriculo">Clique para baixar o PDF</span>
-                </a>
+        <!-- Iframe: currículo (inicial) e contatos -->
+        <iframe
+            src="/ProjetosInicial.html"
+            name="MeuIframe"
+            id="iframe-contato"
+            title="Currículo e contatos"
+            width="100%"
+            height="700"
+            frameborder="0"
+            scrolling="no"
+            style="overflow:hidden;">
+        </iframe>
 
-                <div class="lista-formacao">
-                    <h3>FORMAÇÃO ACADÊMICA</h3>
-                    <ul>
-                        <li>Curso Excel - Santander Open Academy (2025)</li>
-                        <li>Engenharia da Computação - UNISAGRADO (2025 - 2029)</li>
-                        <li>Senai - Eletricista residencial e industrial (2026 - atualmente)</li>
-                    </ul>
-
-                    <h3>EXPERIÊNCIA PROFISSIONAL</h3>
-                    <ul>
-                        <li>Assistente de vendas - Picolino Tattoo (2023 - 2024)</li>
-                        <li>Atendimento ao cliente - Concilig (2025)</li>
-                        <li>Planejamento e Controle da Produção - Thermic (2026 - atual)</li>
-                    </ul>
-
-                    <h3>HABILIDADES</h3>
-                    <ul>
-                        <li>Facilidade com computadores e softwares</li>
-                        <li>Design gráfico: Adobe Photoshop, Illustrator, Canva</li>
-                        <li>Aprendizado rápido e organização</li>
-                    </ul>
-
-                    <h3>IDIOMAS</h3>
-                    <ul>
-                        <li>Português - Nativo</li>
-                        <li>Inglês - Intermediário</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- Contato -->
-        <section class="contato" id="contato">
-            <h2>CONTATOS</h2>
-            <p class="contato-desc">Você pode entrar em contato comigo através dos seguintes meios:</p>
-            <ul class="contato-lista">
-                <li><span class="icone" aria-hidden="true">✉</span><a href="mailto:icaroaviccario@gmail.com">icaroaviccario@gmail.com</a></li>
-                <li><span class="icone" aria-hidden="true">⌘</span><a href="https://github.com/IcarVV" target="_blank" rel="noopener noreferrer">github.com/IcarVV</a></li>
-                <li><span class="icone" aria-hidden="true">✦</span><a href="https://www.linkedin.com/in/%C3%ADcaro-viccario/" target="_blank" rel="noopener noreferrer">linkedin.com/in/ícaro-viccario</a></li>
-            </ul>
-        </section>
+        <!-- Link Voltar -->
+        <div class="voltarHome">
+            <a href="/ProjetosInicial.html" target="MeuIframe">_voltar</a>
+        </div>
 
         <!-- Resumo de projetos -->
         <table class="tabela-projetos">
