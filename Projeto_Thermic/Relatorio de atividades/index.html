@@ -39,6 +39,8 @@ td input{min-height:36px;padding:2px 6px;width:100%;min-width:90px}
 <main><section id="v"></section></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// texto dentro de onclick="...": vira string JS segura (JSON) e depois é escapado para o atributo HTML
+const jsq=s=>esc(JSON.stringify(String(s??'')));
 const num=v=>v===''||v==null||isNaN(+v)?null:+v,sum=a=>a.reduce((s,v)=>s+(num(v)||0),0);
 const fm=m=>{if(m==null||isNaN(m))return'—';const t=Math.round(Math.abs(m));return(m<0?'-':'')+Math.floor(t/60)+'h'+String(t%60).padStart(2,'0')};
 const fd=s=>s?s.slice(0,10).split('-').reverse().join('/'):'—';
@@ -126,7 +128,7 @@ async function addImgs(fs){
 async function salvar(){if(!F.op.trim())return alert('Informe a OP.');const d={...F};delete d.nota;await api('/api/relatorios','POST',d);go('novo')}
 function lt(){
   const q=$('#q').value.toLowerCase(),L=R.filter(r=>[r.op,r.produto,r.peca,r.maquina,r.operador,r.cliente].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
-  $('#lt').innerHTML=L.length?'<tr><th>Data</th><th>OP</th><th>Produto</th><th>Máquina</th><th>Operador</th><th>Padrão</th><th>Real</th><th>Atual</th><th>Desvio</th><th></th></tr>'+L.map(r=>{const m=met(r);return`<tr><td>${fd(r.data)}</td><td>${esc(r.op)}${(r.imgs||[]).length?' <small class="mut">📎'+r.imgs.length+'</small>':''}</td><td>${esc(r.produto||r.peca)}</td><td>${esc(r.maquina)}</td><td>${esc(r.operador)}</td><td>${fm(m.pl)}</td><td>${fm(m.re)}</td><td>${r.atual==null?'—':fm(r.atual)}</td><td class="${cd(m.dev)}">${dv(m.dev)}</td><td><button onclick="go('novo',R.find(x=>x.id==='${r.id}'))">Editar</button> <button onclick="apaga('relatorios','${r.id}')">Apagar</button></td></tr>`}).join(''):'<tr><td>Nenhum relatório salvo.</td></tr>';
+  $('#lt').innerHTML=L.length?'<tr><th>Data</th><th>OP</th><th>Produto</th><th>Máquina</th><th>Operador</th><th>Padrão</th><th>Real</th><th>Atual</th><th>Desvio</th><th></th></tr>'+L.map(r=>{const m=met(r);return`<tr><td>${fd(r.data)}</td><td>${esc(r.op)}${(r.imgs||[]).length?' <small class="mut">📎'+r.imgs.length+'</small>':''}</td><td>${esc(r.produto||r.peca)}</td><td>${esc(r.maquina)}</td><td>${esc(r.operador)}</td><td>${fm(m.pl)}</td><td>${fm(m.re)}</td><td>${r.atual==null?'—':fm(r.atual)}</td><td class="${cd(m.dev)}">${dv(m.dev)}</td><td><button onclick="go('novo',R.find(x=>x.id===${jsq(r.id)}))">Editar</button> <button onclick="apaga('relatorios',${jsq(r.id)})">Apagar</button></td></tr>`}).join(''):'<tr><td>Nenhum relatório salvo.</td></tr>';
 }
 
 /* ---------- gráficos e resumo por OP ---------- */
@@ -158,7 +160,7 @@ function pecas(){
 }
 function pl(){
   const q=$('#q').value.toLowerCase();
-  $('#pl').innerHTML=P.filter(p=>(p.name+p.desc).toLowerCase().includes(q)).map(p=>`<div style="border-bottom:1px solid var(--linha);padding:8px 0"><b>${esc(p.name)}</b> <small class="mut">${esc(p.desc)}</small> <button onclick="pe('${p.id}')">Editar</button>
+  $('#pl').innerHTML=P.filter(p=>(p.name+p.desc).toLowerCase().includes(q)).map(p=>`<div style="border-bottom:1px solid var(--linha);padding:8px 0"><b>${esc(p.name)}</b> <small class="mut">${esc(p.desc)}</small> <button onclick="pe(${jsq(p.id)})">Editar</button>
   <div class="scroll"><table><tr><th>Atividade</th><th>Atual</th><th>Anterior</th></tr>${p.acts.map(a=>`<tr><td>${esc(a.n)}</td><td>${fm(a.a)}</td><td>${fm(a.b)}</td></tr>`).join('')}</table></div>
   ${p.mats.length?'<small class="mut">Materiais: '+p.mats.map(m=>esc(m.n)+(m.q?' ('+esc(m.q)+')':'')).join(', ')+'</small>':''}</div>`).join('')||'<p class="mut">Nenhuma peça.</p>';
 }
@@ -170,7 +172,7 @@ function pe2(){
   <button onclick="PE.acts.push({n:'',a:null,b:null});pe2()">Adicionar atividade</button>
   <h3>Materiais</h3><div class="scroll"><table><tr><th>Material</th><th>Qtd.</th><th></th></tr>${PE.mats.map((m,i)=>`<tr>${t('','mats.'+i+'.n',m.n)}${t('','mats.'+i+'.q',m.q)}<td><button onclick="PE.mats.splice(${i},1);pe2()">✕</button></td></tr>`).join('')}</table></div>
   <button onclick="PE.mats.push({n:'',q:''});pe2()">Adicionar material</button>
-  <div class="form" style="margin-top:14px"><button class="pri" onclick="salvaPeca()">Salvar peça</button><button onclick="go('pecas')">Cancelar</button>${PE.id?`<button onclick="apaga('pecas','${PE.id}')">Apagar peça</button>`:''}</div>`;
+  <div class="form" style="margin-top:14px"><button class="pri" onclick="salvaPeca()">Salvar peça</button><button onclick="go('pecas')">Cancelar</button>${PE.id?`<button onclick="apaga('pecas',${jsq(PE.id)})">Apagar peça</button>`:''}</div>`;
 }
 async function salvaPeca(){if(!PE.name.trim())return alert('Informe o nome da peça.');await api('/api/pecas','POST',PE);go('pecas')}
 
@@ -210,7 +212,7 @@ async function salvaCalc(){
 }
 function cl(){
   const L=CA.filter(c=>ck(c.op)===ck(CZ.op)).sort((a,b)=>b.criado.localeCompare(a.criado));
-  $('#cl').innerHTML=CZ.op.trim()?`<h3>Cálculos salvos na OP ${esc(CZ.op)}</h3>`+(L.length?`<div class="scroll"><table><tr><th>Data</th><th>Tipo</th><th>Estimativa</th><th>Resultado</th><th></th></tr>${L.map(c=>`<tr><td>${c.criado.slice(0,16).replace('T',' ')}</td><td>${c.t==='f'?'Friso':'Ø Externo'}</td><td><b>${fm(c.est)}</b></td><td style="white-space:normal">${c.rows.map(r=>esc(r[0])+': '+esc(r[1])).join(' | ')}</td><td><button onclick="abreCalc('${c.id}')">Abrir</button> <button onclick="apaga('calculos','${c.id}')">Apagar</button></td></tr>`).join('')}</table></div>`:'<p class="mut">Nenhum cálculo salvo nesta OP.</p>'):'';
+  $('#cl').innerHTML=CZ.op.trim()?`<h3>Cálculos salvos na OP ${esc(CZ.op)}</h3>`+(L.length?`<div class="scroll"><table><tr><th>Data</th><th>Tipo</th><th>Estimativa</th><th>Resultado</th><th></th></tr>${L.map(c=>`<tr><td>${c.criado.slice(0,16).replace('T',' ')}</td><td>${c.t==='f'?'Friso':'Ø Externo'}</td><td><b>${fm(c.est)}</b></td><td style="white-space:normal">${c.rows.map(r=>esc(r[0])+': '+esc(r[1])).join(' | ')}</td><td><button onclick="abreCalc(${jsq(c.id)})">Abrir</button> <button onclick="apaga('calculos',${jsq(c.id)})">Apagar</button></td></tr>`).join('')}</table></div>`:'<p class="mut">Nenhum cálculo salvo nesta OP.</p>'):'';
 }
 const abreCalc=id=>{const c=CA.find(x=>x.id===id);CZ.t=c.t;CZ.op=c.op;CZ[c.t]={...c.campos};calc()};
 

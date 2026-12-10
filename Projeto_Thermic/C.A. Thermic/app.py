@@ -212,9 +212,21 @@ def cfg_set(k, v):
 if not cfg_get("secret"):
     cfg_set("secret", secrets.token_hex(32))  # guardada no banco: os logins sobrevivem a reinícios
 app.secret_key = cfg_get("secret")
-app.permanent_session_lifetime = timedelta(days=30)
+app.permanent_session_lifetime = timedelta(days=7)
 app.config.update(SESSION_COOKIE_NAME="thermic_sessao", SESSION_COOKIE_SAMESITE="Lax")
 PUBLICAS = ("/login", "/admin", "/logo", "/LogoThermic.ico", "/favicon.ico", "/api/login", "/api/logout", "/api/eu")
+HORA_LOGOUT = (12, 30)  # todo dia, nesse horário, todos os aparelhos são deslogados
+
+
+def corte_diario():
+    """Momento do último logout geral (12:30 de hoje ou de ontem). Sessão aberta antes disso não vale mais."""
+    ag = datetime.now()
+    c = ag.replace(hour=HORA_LOGOUT[0], minute=HORA_LOGOUT[1], second=0, microsecond=0)
+    if ag < c:
+        c -= timedelta(days=1)
+    return c.timestamp()
+
+
 FALHAS = {}  # ip -> (erros seguidos, bloqueado até)
 
 
@@ -222,13 +234,16 @@ def usuario_atual():
     uid, tok = session.get("uid"), session.get("tok")
     if not uid or not tok:
         return None
+    if session.get("em", 0) < corte_diario():
+        return None  # logout geral diário (HORA_LOGOUT)
     with db() as c:  # a sessão só vale se for a mais recente desse login
         return c.execute("SELECT u.id, u.nome, u.login FROM usuarios u WHERE u.id=? AND u.ativo=1 AND u.sessao=? "
                          "AND EXISTS(SELECT 1 FROM acessos a WHERE a.usuario_id=u.id AND a.sistema='cronoanalise')", (uid, tok)).fetchone()
 
 
 def admin_ativo():
-    return session.get("admin_ate", 0) > time.time()  # o modo administrador dura 30 min
+    ate = session.get("admin_ate", 0)  # o modo administrador dura 30 min e também cai no logout geral diário
+    return ate > time.time() and ate - 1800 >= corte_diario()
 
 
 def bloqueado():
@@ -294,6 +309,7 @@ def api_login():
     session.permanent = True
     session["uid"] = u["id"]
     session["tok"] = tok
+    session["em"] = time.time()  # hora do login (para o logout geral diário)
     AUD.registrar("Entrou no sistema", "derrubou o login que estava aberto em outro aparelho" if outra else "", usuario=u)
     return jsonify(ok=True)
 

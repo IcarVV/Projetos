@@ -9,7 +9,7 @@ import os
 import secrets
 import sqlite3
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from flask import jsonify, redirect, request, session
@@ -43,6 +43,18 @@ fetch('/api/eu').then(r=>r.json()).then(u=>{if(u.logado)location='/'});
 if(location.search.includes('encerrado'))q('#m').textContent='Sua sessão foi encerrada. Entre de novo.';
 async function e(v){v.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({login:q('#l').value,senha:q('#s').value})});if(r.ok)location='/';else q('#m').textContent=await r.text();return false}</script></body></html>"""
+
+
+HORA_LOGOUT = (12, 30)  # todo dia, nesse horário, todos os aparelhos são deslogados
+
+
+def corte_diario():
+    """Momento do último logout geral (12:30 de hoje ou de ontem). Sessão aberta antes disso não vale mais."""
+    ag = datetime.now()
+    c = ag.replace(hour=HORA_LOGOUT[0], minute=HORA_LOGOUT[1], second=0, microsecond=0)
+    if ag < c:
+        c -= timedelta(days=1)
+    return c.timestamp()
 
 
 _ACHADOS = {}
@@ -100,7 +112,7 @@ def ativar(app, sistema, rotulo, cookie, pasta, db_local, audit=None):
         if not c.execute("SELECT 1 FROM auth_config WHERE chave='secret'").fetchone():
             c.execute("INSERT INTO auth_config VALUES('secret',?)", (secrets.token_hex(32),))
         app.secret_key = c.execute("SELECT valor FROM auth_config WHERE chave='secret'").fetchone()["valor"]
-    app.permanent_session_lifetime = timedelta(days=30)
+    app.permanent_session_lifetime = timedelta(days=7)
     app.config.update(SESSION_COOKIE_NAME=cookie, SESSION_COOKIE_SAMESITE="Lax")
 
     def caminho():
@@ -125,6 +137,8 @@ def ativar(app, sistema, rotulo, cookie, pasta, db_local, audit=None):
         uid, tok = session.get("uid"), session.get("tok")
         if not uid or not tok:
             return None
+        if session.get("em", 0) < corte_diario():
+            return None  # logout geral diário (HORA_LOGOUT)
         with db_local() as c:
             if not c.execute("SELECT 1 FROM auth_sessoes WHERE uid=? AND tok=?", (uid, tok)).fetchone():
                 return None  # o mesmo login foi aberto em outro aparelho
@@ -187,7 +201,7 @@ def ativar(app, sistema, rotulo, cookie, pasta, db_local, audit=None):
             c.execute("INSERT OR REPLACE INTO auth_sessoes VALUES(?,?)", (u["id"], tok))
         session.clear()
         session.permanent = True
-        session["uid"], session["tok"] = u["id"], tok
+        session["uid"], session["tok"], session["em"] = u["id"], tok, time.time()
         reg("Entrou no sistema", "derrubou o login que estava aberto em outro aparelho" if outra else "", usuario=u)
         return jsonify(ok=True)
 

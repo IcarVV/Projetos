@@ -1,0 +1,23 @@
+# Bancos de dados (dados reais, senhas e chave de sessão: nunca vão para o git)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Backups diários e fotos anexadas aos relatórios
+backup/
+imagens/
+
+# Caminhos locais para os bancos dos outros sistemas (específicos de cada PC)
+caminho_*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+
+# PyInstaller
+build/
+dist/
+*.exe

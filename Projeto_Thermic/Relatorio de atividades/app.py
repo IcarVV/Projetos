@@ -34,6 +34,7 @@ DB = os.path.join(PASTA, "relatorio.db")
 IMGS = os.path.join(PASTA, "imagens")  # fotos anexadas aos relatórios (faça backup junto com o relatorio.db)
 os.makedirs(IMGS, exist_ok=True)
 ID_IMG = re.compile(r"[0-9a-f]{16}")
+ID_DOC = re.compile(r"[A-Za-z0-9_-]{1,40}")
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8_000_000
 
@@ -346,7 +347,9 @@ def salva(k):
     d = request.get_json()
     if k not in KINDS or not isinstance(d, dict):
         return "Dados inválidos.", 400
-    d["id"] = str(d.get("id") or uuid.uuid4().hex[:12])[:40]
+    d["id"] = str(d.get("id") or uuid.uuid4().hex[:12])
+    if not ID_DOC.fullmatch(d["id"]):  # o id vai para a página (botões): só letras, números, _ e -
+        return "Identificador inválido.", 400
     d.setdefault("criado", datetime.now().strftime("%Y-%m-%dT%H:%M"))  # data e hora do PC
     antes = []
     if k == "relatorios":
