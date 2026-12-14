@@ -14,7 +14,9 @@ import logging
 import os
 import socket
 import sqlite3
+import subprocess
 import sys
+import threading
 import time
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -27,6 +29,8 @@ from auth import achar_banco, ativar
 
 PORTA = 5001
 MOTIVOS = ("Afiação", "Quebra", "Outro")
+HORA_REINICIO = "23:30"  # todo dia, nesse horário: fecha e abre de novo sozinho (zera memória acumulada)
+HORA_VACUUM = "23:50"  # todo dia, nesse horário: compacta o banco (não apaga nenhum registro)
 PASTA = (os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
          else os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(PASTA, "ferramentaria.db")
@@ -256,6 +260,45 @@ def sem_quickedit():
         pass
 
 
+def reiniciar():
+    """Fecha este processo e abre uma cópia nova dele mesmo, na mesma pasta - pra zerar
+    qualquer memória acumulada de ficar ligado o dia inteiro. Não apaga nada: os dados
+    estão todos no banco, que a cópia nova lê normalmente ao abrir."""
+    print(f"\nReiniciando automaticamente às {datetime.now():%H:%M} (rotina diária)...")
+    try:
+        cmd = [sys.executable] if getattr(sys, "frozen", False) else \
+            [sys.executable, os.path.abspath(sys.argv[0])] + sys.argv[1:]
+        flags = subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0
+        subprocess.Popen(cmd, cwd=PASTA, creationflags=flags)
+    finally:
+        os._exit(0)  # encerra na hora, mesmo com o servidor ainda rodando
+
+
+def vacuum_diario():
+    """Compacta o arquivo do banco. Não apaga nenhum registro."""
+    try:
+        c = sqlite3.connect(DB, isolation_level=None)
+        c.execute("VACUUM")
+        c.close()
+    except sqlite3.Error as e:
+        print("Falha no VACUUM:", e)
+
+
+def agendador():
+    feito = None
+    while True:
+        try:
+            agora_str = datetime.now().strftime("%H:%M")
+            if agora_str >= HORA_REINICIO:
+                reiniciar()  # não retorna: o processo encerra dentro desta chamada
+            if agora_str >= HORA_VACUUM and feito != date.today():
+                feito = date.today()
+                vacuum_diario()
+        except Exception as e:
+            print("Falha no agendador:", e)
+        time.sleep(30)
+
+
 if __name__ == "__main__":
     sem_quickedit()
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
@@ -266,13 +309,21 @@ if __name__ == "__main__":
             print(f"ATENCAO: {f} nao foi encontrado nessa pasta")
     p = caminho_crono()
     print("Cronoanalise:", "encontrada em " + p if os.path.exists(p) else "NAO encontrada em " + p + " (OP e recurso serao digitados)", "\n")
+    threading.Thread(target=agendador, daemon=True).start()
     try:
         try:
             from waitress import serve
         except ImportError:
             app.run(host="0.0.0.0", port=PORTA)
         else:
-            serve(app, host="0.0.0.0", port=PORTA, threads=8)
+            for tentativa in range(15):  # tenta de novo se a porta ainda estiver presa (reinício automático)
+                try:
+                    serve(app, host="0.0.0.0", port=PORTA, threads=8)
+                    break
+                except OSError:
+                    if tentativa == 14:
+                        raise
+                    time.sleep(2)
     except Exception as e:
         print("\nERRO:", e)
         input("Pressione Enter para fechar...")

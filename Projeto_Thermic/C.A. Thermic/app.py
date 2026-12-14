@@ -5,6 +5,7 @@ import re
 import secrets
 import socket
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -19,6 +20,7 @@ from openpyxl.styles import Font
 from auditoria import Auditoria, achar_banco, consultar
 
 HORA_LIMPEZA = "23:55"  # todo dia, nesse horário: backup do banco e limpeza (nenhum registro é apagado)
+HORA_REINICIO = "23:30"  # todo dia, nesse horário: fecha e abre de novo sozinho (zera memória acumulada)
 DIAS_BACKUP = 60  # backups mais antigos que isso são apagados
 ALERTA_MIN = 15  # pausa aberta há mais minutos que isso fica em vermelho
 MOTIVOS = ["Pausa pessoal", "Café/Lanche", "Solicitação de material", "Retirada de material",
@@ -804,13 +806,34 @@ def limpeza():
     print(f"Limpeza das {datetime.now():%H:%M} concluida. Backup salvo em {destino}")
 
 
+def reiniciar():
+    """Fecha este processo e abre uma cópia nova dele mesmo, na mesma pasta - pra zerar
+    qualquer memória acumulada de ficar ligado o dia inteiro. Não apaga nada: os dados
+    estão todos no banco, que a cópia nova lê normalmente ao abrir."""
+    print(f"\nReiniciando automaticamente às {datetime.now():%H:%M} (rotina diária)...")
+    try:
+        cmd = [sys.executable] if getattr(sys, "frozen", False) else \
+            [sys.executable, os.path.abspath(sys.argv[0])] + sys.argv[1:]
+        flags = subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0
+        subprocess.Popen(cmd, cwd=PASTA, creationflags=flags)
+    finally:
+        os._exit(0)  # encerra na hora, mesmo com o servidor ainda rodando
+
+
 def agendador():
     feito = None
     while True:
         try:
-            if datetime.now().strftime("%H:%M") >= HORA_LIMPEZA and feito != date.today():
+            agora_str = datetime.now().strftime("%H:%M")
+            if agora_str >= HORA_REINICIO:
+                reiniciar()  # não retorna: o processo encerra dentro desta chamada
+            if agora_str >= HORA_LIMPEZA and feito != date.today():
                 feito = date.today()
                 limpeza()
+            agora_ts = time.time()  # aproveita e limpa bloqueios de login já expirados
+            for ip in list(FALHAS):
+                if FALHAS[ip][1] and FALHAS[ip][1] <= agora_ts:
+                    FALHAS.pop(ip, None)
         except Exception as e:
             print("Falha na limpeza:", e)
         time.sleep(30)
@@ -821,8 +844,15 @@ def servir():
         from waitress import serve  # servidor próprio para ficar ligado por dias
     except ImportError:
         app.run(host="0.0.0.0", port=5000)
-    else:
-        serve(app, host="0.0.0.0", port=5000, threads=8)
+        return
+    for tentativa in range(15):  # tenta de novo se a porta ainda estiver presa (ex.: reinício automático)
+        try:
+            serve(app, host="0.0.0.0", port=5000, threads=8)
+            return
+        except OSError:
+            if tentativa == 14:
+                raise
+            time.sleep(2)
 
 
 if __name__ == "__main__":
